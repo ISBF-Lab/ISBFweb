@@ -77,8 +77,80 @@ RSpec.describe "ISBF severe report concurrency", type: :model do
     author&.destroy!
   end
 
-  it "does not publish either native post changes or a hide event after a failed transaction" do
+  it "serializes ordinary and severe submissions against the same account limit" do
     SiteSetting.isbf_severe_reports_enabled = true
+    set_report_abuse_enabled(true)
+    SiteSetting.isbf_report_abuse_burst_threshold = 1
+    reporter = concurrent_user
+    Group.refresh_automatic_groups_for_user!(reporter)
+    author = concurrent_user
+    ordinary_post = isbf_fabricate(:post, user: author)
+    severe_post = isbf_fabricate(:post, user: author)
+    ready = Queue.new
+    start = Queue.new
+    submissions = [
+      lambda do |user|
+        result = PostActionCreator.off_topic(user, Post.find(ordinary_post.id))
+        result.success? ? :submitted : result.errors.first
+      end,
+      lambda do |user|
+        IsbfModeration::SevereReport.new(user).submit(
+          post_id: severe_post.id,
+          reason: "A severe report reaching the shared submission threshold.",
+          confirmed: true,
+        )
+        :submitted
+      rescue Discourse::InvalidAccess => error
+        I18n.t(error.custom_message, **error.custom_message_params)
+      end,
+    ]
+    workers =
+      submissions.map do |submit|
+        Thread.new do
+          ActiveRecord::Base.connection_pool.with_connection do
+            ready << true
+            start.pop
+            submit.call(User.find(reporter.id))
+          end
+        end
+      end
+
+    outcomes =
+      Timeout.timeout(15) do
+        2.times { ready.pop }
+        2.times { start << true }
+        workers.map(&:value)
+      end
+
+    expect(outcomes.count(:submitted)).to eq(1)
+    expect(outcomes.grep(String).sole).to start_with(
+      "Your ability to report is temporarily restricted.",
+    )
+    expect(ReviewableScore.where(user: reporter).count).to eq(1)
+    expect(
+      UserHistory.where(target_user: reporter, custom_type: "isbf_report_restriction").count,
+    ).to eq(1)
+  ensure
+    workers&.each do |worker|
+      worker.kill if worker.alive?
+      worker.join(2)
+    rescue StandardError
+      # The thread error is already reported by Thread#value.
+    end
+    set_report_abuse_enabled(false)
+    [ordinary_post, severe_post].compact.each do |post|
+      topic = post.topic
+      post.destroy!
+      topic.destroy!
+    end
+    reporter&.destroy!
+    author&.destroy!
+  end
+
+  it "rolls back the report, restriction and notifications together on failure" do
+    SiteSetting.isbf_severe_reports_enabled = true
+    set_report_abuse_enabled(true)
+    SiteSetting.isbf_report_abuse_burst_threshold = 1
     reporter = concurrent_user
     author = concurrent_user
     post = isbf_fabricate(:post, user: author)
@@ -112,8 +184,12 @@ RSpec.describe "ISBF severe report concurrency", type: :model do
     expect(custom).to be_empty
     expect(post.reload).not_to be_hidden
     expect(post.reviewable_flag).to be_nil
+    expect(
+      UserHistory.where(target_user: reporter, custom_type: "isbf_report_restriction"),
+    ).to be_empty
     expect(Jobs::SendSystemMessage.jobs.size).to eq(queued_system_messages)
   ensure
+    set_report_abuse_enabled(false)
     post&.destroy!
     topic&.destroy!
     reporter&.destroy!

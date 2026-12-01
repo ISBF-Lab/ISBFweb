@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 module IsbfModerationSpecFixtures
+  def set_report_abuse_enabled(enabled)
+    name = :isbf_report_abuse_enabled
+    value, data_type = SiteSetting.type_supervisor.to_db_value(name, enabled)
+    SiteSetting.find_or_initialize_by(name: name).update!(value: value, data_type: data_type)
+  end
+
   def isbf_fabricate(type, **attributes)
     token = SecureRandom.hex(5)
     case type

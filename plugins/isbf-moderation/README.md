@@ -1,5 +1,13 @@
 # ISBF Moderation
 
+## 举报滥用检测
+
+在管理员的举报设置中搜索 `isbf_report_abuse`。安装迁移后可开启检测，两条规则从每次启用时开始累计。管理员和版主沿用原生举报与审核权限。
+
+- 默认每 5 分钟扫描一次。30 天内 5 条举报被审核员明确驳回时，暂停新举报 24 小时。
+- 默认 10 分钟内成功提交满 10 条时，暂停新举报 1 小时。主题、回复、私信、聊天和严重举报共用计数。
+- 两条限制重叠时，按较晚的到期时间恢复。停用检测立即解除限制。后台的管理员操作日志可查到触发规则、计数和到期时间。
+
 ## AI automatic review
 
 Optional automatic post review reuses the installed Discourse AI model connections. Configure
@@ -24,8 +32,6 @@ feature does not release existing holds.
 
 See the [Chinese configuration and implementation guide](../../docs/ai-post-moderation-setup.md)
 and [isolated verification instructions](../../docs/ai-moderation-verification/README.md).
-
-Discourse Plugin，为国金综合平台提供严重举报、暂时隐藏与原生管理审核。无需修改 Core 或新建数据表。
 
 ## 接口
 

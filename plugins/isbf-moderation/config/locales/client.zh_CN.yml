@@ -1,4 +1,10 @@
 zh_CN:
+  admin_js:
+    admin:
+      logs:
+        staff_actions:
+          actions:
+            isbf_report_restriction: "限制举报"
   js:
     isbf_moderation:
       admin:

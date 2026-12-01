@@ -1,6 +1,14 @@
 zh_CN:
   site_settings:
     isbf_severe_reports_enabled: "允许正常登录账号提交严重举报；关闭后，已有内容保留与审核保护仍然生效。"
+    isbf_report_abuse_enabled: "举报被多次驳回或短时间内提交大量举报时，暂时限制账号提交新举报。自启用时开始累计。"
+    isbf_report_abuse_scan_interval_minutes: "扫描被驳回举报的间隔（分钟）。"
+    isbf_report_abuse_rejection_window_days: "统计最近多少天内被明确驳回的举报。"
+    isbf_report_abuse_rejection_threshold: "累计触发举报限制所需的驳回次数。"
+    isbf_report_abuse_rejection_restriction_hours: "达到驳回次数阈值后暂停举报的时长（小时）。"
+    isbf_report_abuse_burst_window_minutes: "统计短时间内提交举报的窗口（分钟）。"
+    isbf_report_abuse_burst_threshold: "短时窗口内触发举报限制所需的提交次数。"
+    isbf_report_abuse_burst_restriction_minutes: "达到短时提交阈值后暂停举报的时长（分钟）。"
     isbf_ai_moderation_enabled: "自动审核新发布和编辑后的普通公开讨论，包括匿名帖和回复。命中后按生效审核模式进入人工复核。排除私信、内部版块、官方分类和学习资源。关闭后已有待审内容继续保留。需要配置 {{setting:isbf_ai_moderation_model}}。"
     isbf_ai_moderation_model: "用于自动审核的模型连接；以后可在此切换模型，无需修改审核规则。开启 {{setting:isbf_ai_moderation_images_enabled}} 时，模型需要支持原生视觉或已配置视觉委托。"
     isbf_ai_moderation_images_enabled: "审核帖子中的上传图片；需要支持图片的模型。关闭后仅审核文字。"
@@ -10,6 +18,7 @@ zh_CN:
     held_notice: "该内容暂时隐藏，正在等待管理人员审核。"
     severe_label: "严重举报"
     review_required: "严重举报必须由管理人员在原生审核队列中处理。"
+    report_restricted: "你的举报功能暂时受限。请在 %{time_left}后再试。"
     ai:
       label: "AI 审核"
       configuration:

@@ -2,6 +2,39 @@ plugins:
   isbf_severe_reports_enabled:
     default: true
     client: true
+  isbf_report_abuse_enabled:
+    default: false
+    area: "flags"
+  isbf_report_abuse_scan_interval_minutes:
+    default: 5
+    min: 1
+    area: "flags"
+  isbf_report_abuse_rejection_window_days:
+    default: 30
+    min: 1
+    area: "flags"
+  isbf_report_abuse_rejection_threshold:
+    default: 5
+    min: 1
+    area: "flags"
+  isbf_report_abuse_rejection_restriction_hours:
+    default: 24
+    min: 1
+    area: "flags"
+  isbf_report_abuse_burst_window_minutes:
+    default: 10
+    min: 1
+    max: 60
+    area: "flags"
+  isbf_report_abuse_burst_threshold:
+    default: 10
+    min: 1
+    max: 100
+    area: "flags"
+  isbf_report_abuse_burst_restriction_minutes:
+    default: 60
+    min: 1
+    area: "flags"
   isbf_ai_moderation_enabled:
     default: false
     validator: "IsbfModeration::AiSettingsValidator"

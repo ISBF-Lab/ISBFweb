@@ -17,6 +17,9 @@ after_initialize do
   require_relative "lib/isbf_moderation/policy"
   require_relative "lib/isbf_moderation/audit"
   require_relative "lib/isbf_moderation/notifications"
+  require_relative "app/models/isbf_moderation/report_abuse_state"
+  require_relative "lib/isbf_moderation/report_abuse"
+  require_relative "lib/isbf_moderation/report_abuse_protection"
   require_relative "lib/isbf_moderation/severe_report"
   require_relative "lib/isbf_moderation/protections"
   require_relative "lib/isbf_moderation/serializers"
@@ -25,6 +28,7 @@ after_initialize do
   require_relative "lib/isbf_moderation/ai_review"
   require_relative "lib/isbf_moderation/ai_scanner"
   require_relative "app/jobs/regular/isbf_ai_moderation"
+  require_relative "app/jobs/scheduled/isbf_report_abuse_scan"
 
   register_post_custom_field_type(IsbfModeration::Hold::FIELD, :integer)
   register_post_custom_field_type(IsbfModeration::AiScanner::PENDING_FIELD, :boolean)
@@ -49,7 +53,12 @@ after_initialize do
     Guardian.prepend(IsbfModeration::GuardianProtection)
     Post.prepend(IsbfModeration::PostProtection)
     PostRevisor.prepend(IsbfModeration::RevisionProtection)
+    PostActionCreator.prepend(IsbfModeration::PostActionReportAbuse)
     PostActionDestroyer.prepend(IsbfModeration::WithdrawalProtection)
+    ::Chat::ReviewQueue.prepend(IsbfModeration::ChatReportAbuse) if defined?(::Chat::ReviewQueue)
+    if defined?(::Chat::Api::ChannelsMessagesFlagsController)
+      ::Chat::Api::ChannelsMessagesFlagsController.prepend(IsbfModeration::ChatReportAbuseRequest)
+    end
     TopicTrackingState.singleton_class.prepend(IsbfModeration::TrackingNotifications)
     TopicUser.singleton_class.prepend(IsbfModeration::TopicUserNotifications)
     Jobs.singleton_class.prepend(IsbfModeration::HoldSystemMessageNotifications)
