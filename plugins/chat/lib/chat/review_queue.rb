@@ -79,13 +79,18 @@ module Chat
           Chat::Publisher.publish_delete!(chat_message.chat_channel, chat_message)
         else
           enforce_auto_silence_threshold(reviewable)
-          Chat::Publisher.publish_flag!(chat_message, guardian.user, reviewable, score)
+          ActiveRecord.after_all_transactions_commit do
+            Chat::Publisher.publish_flag!(chat_message, guardian.user, reviewable, score)
+          end
         end
       end
 
       result.tap do |r|
         r[:success] = true
-        r[:reviewable] = reviewable if !is_notify_user_type
+        if !is_notify_user_type
+          r[:reviewable] = reviewable
+          r[:reviewable_score] = score
+        end
       end
     end
 

@@ -1,6 +1,14 @@
 en:
   site_settings:
     isbf_severe_reports_enabled: "Allow signed-in normal accounts to submit severe reports. Existing content holds remain protected when disabled."
+    isbf_report_abuse_enabled: "Temporarily restrict new reports from members who submit too many reports or have too many reports rejected. Counting starts when enabled."
+    isbf_report_abuse_scan_interval_minutes: "Minutes between checks for rejected reports."
+    isbf_report_abuse_rejection_window_days: "Days of explicit review rejections to check."
+    isbf_report_abuse_rejection_threshold: "Number of rejected reports that triggers a reporting restriction."
+    isbf_report_abuse_rejection_restriction_hours: "Hours to restrict reporting after reaching the rejected report threshold."
+    isbf_report_abuse_burst_window_minutes: "Minutes of recent submissions to check for a burst of reports."
+    isbf_report_abuse_burst_threshold: "Number of reports in the short window that triggers a reporting restriction."
+    isbf_report_abuse_burst_restriction_minutes: "Minutes to restrict reporting after reaching the short-window threshold."
     isbf_ai_moderation_enabled: "Automatically review new and edited public discussion posts, including anonymous posts and replies. Moderation modes determine how matching posts enter the staff queue. Personal messages, restricted categories, official categories and learning resources are excluded. Existing holds remain when disabled. Requires {{setting:isbf_ai_moderation_model}}."
     isbf_ai_moderation_model: "Model connection used for automatic post review. Change this selection to switch models without changing the review rules. Images require native vision or a configured vision delegate when {{setting:isbf_ai_moderation_images_enabled}} is enabled."
     isbf_ai_moderation_images_enabled: "Include uploaded images in automatic post review. Requires an image-capable model. Disable to review text only."
@@ -10,6 +18,7 @@ en:
     held_notice: "This content is temporarily hidden while awaiting staff review."
     severe_label: "Severe report"
     review_required: "A severe report must be resolved through the staff review queue."
+    report_restricted: "Your ability to report is temporarily restricted. Please try again in %{time_left}."
     ai:
       label: "AI review"
       configuration:

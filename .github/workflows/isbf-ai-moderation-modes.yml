@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "plugins/isbf-moderation/**"
+      - "plugins/chat/lib/chat/review_queue.rb"
       - ".github/workflows/isbf-ai-moderation-modes.yml"
   workflow_dispatch:
 
@@ -52,6 +53,7 @@ jobs:
           path: candidate
           sparse-checkout: |
             plugins/isbf-moderation
+            plugins/chat/lib/chat
             .github/fixtures
             .github/scripts
             .github/tests
@@ -93,7 +95,7 @@ jobs:
           sparse-checkout: frontend/discourse/app/ui-kit/d-otp
           persist-credentials: false
 
-      - name: Overlay only the candidate moderation plugin
+      - name: Overlay the candidate moderation plugin and chat flag submission
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE/discourse"
           git config --global --add safe.directory "$GITHUB_WORKSPACE/candidate"
@@ -101,6 +103,7 @@ jobs:
           test ! -L plugins/isbf-moderation
           rm -r plugins/isbf-moderation
           cp -a ../candidate/plugins/isbf-moderation plugins/isbf-moderation
+          cp ../candidate/plugins/chat/lib/chat/review_queue.rb plugins/chat/lib/chat/review_queue.rb
           mkdir -p tmp/ai-moderation-results
           git -C ../candidate rev-parse HEAD > tmp/ai-moderation-results/source-sha.txt
           git rev-parse HEAD > tmp/ai-moderation-results/core-sha.txt
@@ -138,8 +141,9 @@ jobs:
           git add --intent-to-add --force plugins/isbf-moderation/plugin.rb
           script/list_bundled_plugins | grep -Fxq 'plugins/isbf-moderation'
           find plugins/isbf-moderation -type f -print0 | sort -z | xargs -0 sha256sum > tmp/ai-moderation-results/source-before.sha256
+          sha256sum plugins/chat/lib/chat/review_queue.rb >> tmp/ai-moderation-results/source-before.sha256
           sha256sum Gemfile.lock pnpm-lock.yaml > tmp/ai-moderation-results/locks-before.sha256
-          bin/lint --fix plugins/isbf-moderation
+          bin/lint --fix plugins/isbf-moderation plugins/chat/lib/chat/review_queue.rb
           sha256sum --check tmp/ai-moderation-results/source-before.sha256
           sha256sum --check tmp/ai-moderation-results/locks-before.sha256
 
@@ -151,9 +155,12 @@ jobs:
         run: |
           set -o pipefail
           bin/rspec \
+            plugins/isbf-moderation/spec/jobs \
             plugins/isbf-moderation/spec/lib \
             plugins/isbf-moderation/spec/models \
             plugins/isbf-moderation/spec/requests \
+            plugins/chat/spec/lib/chat/review_queue_spec.rb \
+            plugins/chat/spec/requests/chat/api/channels_messages_flags_controller_spec.rb \
             --format progress --format json --out tmp/ai-moderation-results/backend.json \
             | tee tmp/ai-moderation-results/backend.log
           python3 - <<'PY'

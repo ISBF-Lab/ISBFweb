@@ -1,4 +1,10 @@
 en:
+  admin_js:
+    admin:
+      logs:
+        staff_actions:
+          actions:
+            isbf_report_restriction: "Restrict reporting"
   js:
     isbf_moderation:
       admin:

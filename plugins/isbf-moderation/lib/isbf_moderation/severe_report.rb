@@ -7,6 +7,12 @@ module IsbfModeration
     def post_can_act?
       Policy.can_report?(@created_by, @post, guardian: guardian)
     end
+
+    private
+
+    def check_report_abuse?
+      false
+    end
   end
 
   class SevereReport
@@ -26,71 +32,72 @@ module IsbfModeration
         raise Discourse::NotFound
       end
 
-      response = nil
-      Notifications.defer do
-        post.with_lock(requires_new: true) do
-          reviewable = ReviewableFlaggedPost.find_by(target: post)
-          reviewable&.lock!
-          duplicate =
-            reviewable
-              &.reviewable_scores
-              &.where(user_id: @user.id)
-              &.any? { |score| Audit.severe?(score) }
-          if duplicate && Hold.persisted?(post)
-            response = response_for(post, reviewable)
-            next
-          end
-
-          # Recheck category membership, deletion, hidden state and account eligibility under lock.
-          raise Discourse::InvalidAccess unless Policy.can_report?(@user, post, guardian: @guardian)
-
-          action, score = existing_report(post, reviewable)
-          original_resolution = nil
-          if action
-            PostAction.limit_action!(@user, post, action.post_action_type_id)
-            consume_daily_limit!(action)
-            raise Discourse::InvalidAccess if score.blank?
-            reviewable, original_resolution = reopen_report(reviewable, action, score)
-          else
-            result =
-              creator_class.new(
-                @user,
-                post,
-                PostActionType.types[:notify_moderators],
-                reason: "isbf_severe_report",
-              ).perform
-            if result.failed? || result.reviewable.blank? || result.reviewable_score.blank?
-              raise Discourse::InvalidAccess
-            end
-
-            reviewable = result.reviewable
-            score = result.reviewable_score
-            unless result.post_action.post_action_rate_limiter
-              consume_daily_limit!(result.post_action)
-            end
-          end
-
-          timestamp = Time.zone.now.utc.iso8601(6)
-          Audit.record!(score, reason, timestamp, original_resolution: original_resolution)
-          payload =
-            (reviewable.payload || {}).merge(
-              Hold::PENDING => true,
-              Hold::LATEST => timestamp,
-              Hold::SCORES => (Array(reviewable.payload&.dig(Hold::SCORES)) | [score.id]),
-            )
-          reviewable.update!(payload: payload, force_review: true)
-          Hold.set!(post, reviewable)
-          post.hide!(score.reviewable_score_type, custom_message: :isbf_severe_post_hidden)
-          raise ActiveRecord::RecordInvalid.new(post) unless post.hidden?
-
-          Notifications.publish_after_commit(post, hidden: true)
-          response = response_for(post, reviewable)
-        end
+      ReportAbuse.with_state(@user) do |state|
+        Notifications.defer { submit_report(post, reason, state) }
       end
-      response
     end
 
     private
+
+    def submit_report(post, reason, report_state)
+      post.with_lock(requires_new: true) do
+        reviewable = ReviewableFlaggedPost.find_by(target: post)
+        reviewable&.lock!
+        duplicate =
+          reviewable
+            &.reviewable_scores
+            &.where(user_id: @user.id)
+            &.any? { |score| Audit.severe?(score) }
+        next response_for(post, reviewable) if duplicate && Hold.persisted?(post)
+
+        # Recheck category membership, deletion, hidden state and account eligibility under lock.
+        raise Discourse::InvalidAccess unless Policy.can_report?(@user, post, guardian: @guardian)
+        ReportAbuse.ensure_allowed!(report_state)
+
+        action, score = existing_report(post, reviewable)
+        original_resolution = nil
+        if action
+          PostAction.limit_action!(@user, post, action.post_action_type_id)
+          consume_daily_limit!(action)
+          raise Discourse::InvalidAccess if score.blank?
+          reviewable, original_resolution = reopen_report(reviewable, action, score)
+        else
+          result =
+            creator_class.new(
+              @user,
+              post,
+              PostActionType.types[:notify_moderators],
+              reason: "isbf_severe_report",
+            ).perform
+          if result.failed? || result.reviewable.blank? || result.reviewable_score.blank?
+            raise Discourse::InvalidAccess
+          end
+
+          reviewable = result.reviewable
+          score = result.reviewable_score
+          unless result.post_action.post_action_rate_limiter
+            consume_daily_limit!(result.post_action)
+          end
+        end
+
+        timestamp = Time.zone.now.utc.iso8601(6)
+        Audit.record!(score, reason, timestamp, original_resolution: original_resolution)
+        payload =
+          (reviewable.payload || {}).merge(
+            Hold::PENDING => true,
+            Hold::LATEST => timestamp,
+            Hold::SCORES => (Array(reviewable.payload&.dig(Hold::SCORES)) | [score.id]),
+          )
+        reviewable.update!(payload: payload, force_review: true)
+        Hold.set!(post, reviewable)
+        post.hide!(score.reviewable_score_type, custom_message: :isbf_severe_post_hidden)
+        raise ActiveRecord::RecordInvalid.new(post) unless post.hidden?
+
+        ReportAbuse.record_submission!(report_state, score)
+        Notifications.publish_after_commit(post, hidden: true)
+        response_for(post, reviewable)
+      end
+    end
 
     def validate!(post_id, reason, confirmed)
       unless post_id.is_a?(Integer) && post_id.positive? && post_id <= 2_147_483_647
