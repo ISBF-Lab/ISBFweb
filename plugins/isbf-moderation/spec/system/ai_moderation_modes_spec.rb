@@ -1,6 +1,43 @@
 # frozen_string_literal: true
 
 module PageObjects
+  module Components
+    class IsbfAiModerationSidebar < NavigationMenu::Sidebar
+      PLUGINS_SECTION = ".sidebar-section[data-section-name='admin-plugins']"
+      LINK_NAME = "admin_additional_plugins_isbf-ai-moderation-modes"
+      LINK = ".sidebar-section-link[data-link-name='#{LINK_NAME}']"
+
+      def open_plugins_section
+        section = find(PLUGINS_SECTION)
+        if section[:class].split.include?("sidebar-section--collapsed")
+          section.find(".sidebar-section-header").click
+        end
+        expect(page).to have_css("#{PLUGINS_SECTION}.sidebar-section--expanded")
+        self
+      end
+
+      def has_modes_link?
+        has_css?(
+          "#{PLUGINS_SECTION} #{LINK}[href='#{PageObjects::Pages::IsbfAiModerationModes::PATH}']",
+          exact_text: "AI 审核模式",
+        )
+      end
+
+      def has_no_modes_link?
+        has_no_css?(LINK, visible: :all)
+      end
+
+      def open_modes
+        find("#{PLUGINS_SECTION} #{LINK}").send_keys(:enter)
+        self
+      end
+
+      def has_active_modes_link?
+        has_active_link?(LINK_NAME)
+      end
+    end
+  end
+
   module Pages
     class IsbfAiModerationModes < Base
       ROOT = "[data-test-ai-moderation-modes]"
@@ -132,11 +169,28 @@ RSpec.describe "Edit AI moderation modes" do
   fab!(:theme)
 
   let(:editor) { PageObjects::Pages::IsbfAiModerationModes.new }
+  let(:sidebar) { PageObjects::Components::IsbfAiModerationSidebar.new }
 
   before do
     SiteSetting.default_locale = "en"
+    SiteSetting.navigation_menu = "sidebar"
     theme.set_default!
     sign_in(admin)
+  end
+
+  it "lets a developer open AI moderation modes from the Plugins sidebar" do
+    SiteSetting.default_locale = "zh_CN"
+    admin.update!(locale: "zh_CN")
+
+    visit("/admin")
+    sidebar.open_plugins_section
+    expect(sidebar).to have_modes_link
+
+    sidebar.open_modes
+
+    expect(page).to have_current_path(PageObjects::Pages::IsbfAiModerationModes::PATH)
+    expect(editor).to have_editor
+    expect(sidebar).to have_active_modes_link
   end
 
   it "lets a developer save a spare profile while choosing another active level" do
@@ -224,7 +278,8 @@ RSpec.describe "Edit AI moderation modes" do
 
   it "requires developer access before a moderator can read the editor's configuration" do
     sign_in(moderator)
-    visit("/")
+    visit("/admin")
+    expect(sidebar).to have_no_modes_link
     expect(editor.configuration_status).to eq(403)
     editor.visit_editor
     expect(editor).to have_no_editor

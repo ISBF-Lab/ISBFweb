@@ -11,6 +11,7 @@ zh_CN:
         title: "Isbf moderation"
         modes:
           title: "审核模式"
+          sidebar_label: "AI 审核模式"
           description: "编辑各类别的三档审核规则，并分别选择生效档位。保存类别后，规则和处置用于新开始和仍在处理的审核。"
           category: "审核类别"
           configuration: "规则与处置"
