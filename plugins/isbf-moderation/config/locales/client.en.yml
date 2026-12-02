@@ -11,6 +11,7 @@ en:
         title: "ISBF moderation"
         modes:
           title: "Moderation modes"
+          sidebar_label: "AI moderation modes"
           description: "Edit each category’s three moderation profiles and choose the active level. Save a category to apply its rules and actions to new and pending reviews."
           category: "Moderation category"
           configuration: "Rules and actions"
