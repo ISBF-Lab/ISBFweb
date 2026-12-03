@@ -166,10 +166,7 @@ module DiscourseAcademyRoles::ModeratorGuardian
   def can_edit_group?(group)
     return super unless academy_restricted_moderator?
     group && !group.automatic? &&
-      (
-        academy_can?(:manage_groups) ||
-          group.group_users.where(user_id: user.id, owner: true).exists?
-      )
+      (can_admin_group?(group) || group.group_users.where(user_id: user.id, owner: true).exists?)
   end
 
   def can_create_category?(parent = nil)
