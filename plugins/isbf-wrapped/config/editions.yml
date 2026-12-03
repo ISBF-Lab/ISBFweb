@@ -1,0 +1,16 @@
+2026:
+  timezone: Asia/Shanghai
+  starts_on: "2026-01-01"
+  ends_on: "2027-01-01"
+  launch_on: "2026-10-04"
+  tiers:
+    - min_members: 0
+      hour_bins: 6
+      series: week
+      category_limit: 6
+    - min_members: 300
+      hour_bins: 12
+      series: week
+    - min_members: 3000
+      hour_bins: 24
+      series: day

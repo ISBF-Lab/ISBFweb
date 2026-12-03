@@ -1,0 +1,18 @@
+{
+  "noto-sans-sc-wrapped.woff2": {
+    "source": "https://github.com/google/fonts/raw/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+    "source_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "license": "OFL-1.1 (OFL-NotoSansSC.txt)",
+    "glyphs": 367,
+    "characters_sha256": "4c2b6e5c1135684b113050f85f59c54ea92cc6e4c5cb0c74df4b8f07f1a45fa2",
+    "output_bytes": 100480
+  },
+  "inter-latin-variable.woff2": {
+    "source": "external/isbf-join/web/public/fonts/inter-latin-variable.woff2",
+    "license": "OFL-1.1 (OFL-Inter.txt)"
+  },
+  "gsap": {
+    "package": "gsap@3.13.0",
+    "license": "GreenSock Standard \"No Charge\" License (https://gsap.com/standard-license)"
+  }
+}

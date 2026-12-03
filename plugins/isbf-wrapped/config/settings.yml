@@ -1,0 +1,18 @@
+plugins:
+  isbf_wrapped_enabled:
+    default: false
+  isbf_wrapped_years:
+    default: "2026"
+    type: list
+  isbf_wrapped_min_cell_size:
+    default: 5
+    min: 3
+  isbf_wrapped_community_cache_minutes:
+    default: 60
+    min: 1
+  isbf_wrapped_personal_cache_minutes:
+    default: 60
+    min: 1
+  isbf_wrapped_personal_rate_limit_per_hour:
+    default: 20
+    min: 1

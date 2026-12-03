@@ -1,0 +1,8 @@
+zh_CN:
+  site_settings:
+    isbf_wrapped_enabled: "启用仅登录成员可访问的年度回顾。"
+    isbf_wrapped_years: "成员可访问的年度回顾年份。"
+    isbf_wrapped_min_cell_size: "发布分组统计所需的最少去重成员人数。"
+    isbf_wrapped_community_cache_minutes: "版期内社区回顾的缓存分钟数。"
+    isbf_wrapped_personal_cache_minutes: "个人回顾的缓存分钟数。"
+    isbf_wrapped_personal_rate_limit_per_hour: "每位成员每小时可请求个人回顾的次数。"

@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "year": 2026,
+  "note": "Production releases from the dated records; source paths are relative to the ISBF-One workspace root.",
+  "items": [
+    {
+      "date": "2026-10-04",
+      "highlight": true,
+      "items": [
+        {
+          "title": "论坛正式上线",
+          "source": "source/docs/forum-changelog-20261014.md"
+        },
+        {
+          "title": "学号邀请码与邮箱验证码注册",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-05",
+      "highlight": false,
+      "items": [
+        {
+          "title": "信息页换成新版界面",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-06",
+      "highlight": true,
+      "items": [
+        {
+          "title": "官方活动一键加入个人日历",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-07",
+      "highlight": false,
+      "items": [
+        {
+          "title": "官方活动四格展示时间与地点",
+          "source": "source/docs/forum-changelog-20261014.md"
+        },
+        {
+          "title": "邮箱验证码登录入口",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "highlight": false,
+      "items": [
+        {
+          "title": "“最新”按发帖时间排序",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-09",
+      "highlight": false,
+      "items": [
+        {
+          "title": "个人主页显示摘要和缩略图",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-10",
+      "highlight": true,
+      "items": [
+        {
+          "title": "新的登录注册页",
+          "source": "source/docs/forum-changelog-20261014.md"
+        },
+        {
+          "title": "静态和动态头像框",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-11",
+      "highlight": false,
+      "items": [
+        {
+          "title": "头像框预览与位置校准",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-13",
+      "highlight": true,
+      "items": [
+        {
+          "title": "优先显示姓名",
+          "source": "source/docs/design-system/deployments/user-display-20261013/README.md"
+        },
+        {
+          "title": "设置、私信等页面样式统一",
+          "source": "source/docs/forum-changelog-20261014.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-14",
+      "highlight": false,
+      "items": [
+        {
+          "title": "右侧悬浮时间轴",
+          "source": "source/docs/design-system/deployments/topic-timeline-20261014/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-15",
+      "highlight": true,
+      "items": [
+        {
+          "title": "招募页",
+          "source": "source/docs/design-system/deployments/join-20261015/README.md"
+        },
+        {
+          "title": "回复对话",
+          "source": "source/docs/design-system/deployments/reply-conversations-20261015/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-16",
+      "highlight": false,
+      "items": [
+        {
+          "title": "帖子底部继续阅读",
+          "source": "source/docs/design-system/deployments/continue-reading-20261016/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-18",
+      "highlight": false,
+      "items": [
+        {
+          "title": "通知页层级与未读提示",
+          "source": "source/docs/design-system/deployments/notifications-layout-20261018/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-19",
+      "highlight": false,
+      "items": [
+        {
+          "title": "全屏 404 页",
+          "source": "source/docs/design-system/deployments/elastic-404-fullscreen-20261019/README.md"
+        },
+        {
+          "title": "个人活动与总结预览",
+          "source": "source/docs/design-system/deployments/profile-previews-20261019/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "highlight": true,
+      "items": [
+        {
+          "title": "前台弹窗统一",
+          "source": "source/docs/design-system/deployments/dialog-consistency-20261020/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "highlight": false,
+      "items": [
+        {
+          "title": "信息流标题与姓名颜色",
+          "source": "source/docs/design-system/deployments/feed-name-colors-20261021/README.md"
+        },
+        {
+          "title": "删除回复的折叠提示",
+          "source": "source/docs/design-system/deployments/deleted-replies-system-targets-20261021/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "highlight": false,
+      "items": [
+        {
+          "title": "时间轴浮层恢复",
+          "source": "source/docs/design-system/deployments/topic-timeline-stability-20261022/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-24",
+      "highlight": true,
+      "items": [
+        {
+          "title": "六格动画验证码",
+          "pr": 84,
+          "source": "docs/auth-code-slots-20261023/README.md"
+        },
+        {
+          "title": "工作台的两种布局",
+          "pr": 86,
+          "source": "docs/workbench-layout-20261024/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-25",
+      "highlight": true,
+      "items": [
+        {
+          "title": "点赞、评论和收藏的回弹动画",
+          "pr": 91,
+          "source": "docs/post-action-pulse-20261025/README.md"
+        },
+        {
+          "title": "无标题帖子自动摘要",
+          "pr": 88,
+          "source": "docs/untitled-displays-20261024/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-26",
+      "highlight": false,
+      "items": [
+        {
+          "title": "长按通知标为已读",
+          "pr": 92,
+          "source": "docs/notifications-hold-20261026/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "highlight": true,
+      "items": [
+        {
+          "title": "全站统一的下拉菜单",
+          "pr": 93,
+          "source": "docs/dropdowns-20261026/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-28",
+      "highlight": true,
+      "items": [
+        {
+          "title": "热门话题独立页面",
+          "pr": 97,
+          "source": "docs/top-topics-20261027/README.md"
+        },
+        {
+          "title": "草稿继续编辑",
+          "pr": 99,
+          "source": "docs/draft-resume-20261028/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-29",
+      "highlight": false,
+      "items": [
+        {
+          "title": "日历胶囊筛选",
+          "pr": 104,
+          "source": "docs/calendar-pill-nav-20261029/README.md"
+        },
+        {
+          "title": "账号菜单与手机分类菜单",
+          "source": "docs/account-category-menus-20261029/README.md"
+        },
+        {
+          "title": "通用错误页",
+          "source": "docs/error-pages-20261029/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-01",
+      "highlight": false,
+      "items": [
+        {
+          "title": "去掉个人默认首页设置",
+          "pr": 105,
+          "source": "source/docs/design-system/deployments/homepage-preference-20261101/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "highlight": true,
+      "items": [
+        {
+          "title": "活跃等级 LV0–LV4",
+          "pr": 106,
+          "source": "docs/activity-levels-20261103/README.md"
+        },
+        {
+          "title": "按等级解锁头像框、姓名颜色和徽章",
+          "pr": 106,
+          "source": "docs/activity-cosmetics-20261104/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-08",
+      "highlight": true,
+      "items": [
+        {
+          "title": "使用指南中心",
+          "pr": 109,
+          "source": "docs/guides-release-20261108/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "highlight": false,
+      "items": [
+        {
+          "title": "新徽章默认触发修复",
+          "pr": 110,
+          "source": "docs/level-badge-default-20261109/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "highlight": true,
+      "items": [
+        {
+          "title": "自己决定公开哪些资料分区",
+          "pr": 111,
+          "source": "docs/profile-visibility-20261111/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "highlight": true,
+      "items": [
+        {
+          "title": "14 篇功能指南",
+          "source": "docs/guides-features-20261116/README.md"
+        },
+        {
+          "title": "主帖与回复间距",
+          "pr": 114,
+          "source": "source/docs/design-system/deployments/topic-spacing-20261116/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "highlight": true,
+      "items": [
+        {
+          "title": "论坛 AI 助手",
+          "pr": 116,
+          "source": "docs/forum-assistant-release-20261117/README.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "highlight": true,
+      "items": [
+        {
+          "title": "AI 助手可以搜索论坛",
+          "pr": 119,
+          "source": "source/docs/design-system/deployments/forum-assistant-search-20261122/README.md"
+        }
+      ]
+    }
+  ]
+}

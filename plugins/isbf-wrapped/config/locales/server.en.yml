@@ -1,0 +1,8 @@
+en:
+  site_settings:
+    isbf_wrapped_enabled: "Enable the member-only annual review."
+    isbf_wrapped_years: "Annual review editions available to members."
+    isbf_wrapped_min_cell_size: "Minimum number of distinct members required to publish a group statistic."
+    isbf_wrapped_community_cache_minutes: "Minutes to cache community reports during an active edition."
+    isbf_wrapped_personal_cache_minutes: "Minutes to cache an individual member's report."
+    isbf_wrapped_personal_rate_limit_per_hour: "Maximum personal report requests per member per hour."
