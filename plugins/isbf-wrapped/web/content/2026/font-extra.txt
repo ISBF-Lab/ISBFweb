@@ -1,0 +1,2 @@
+# Runtime text that may come from the forum (category and level names). Add names here and rerun `pnpm fonts`.
+校园活动 官方 学习 商城 组队 资料库 求职实习 反馈 其他 未分类 公告 闲聊 讨论 活动 课程 校友 二手 失物招领 招聘 实习 社团 文体 志愿 教务 新人 常驻 活跃 资深 元老 组队合作 实习就业 学习交流 闲置交易 官方信息 校园交流 未分类 站点反馈 日常

@@ -1,0 +1,188 @@
+{
+  "schema": "isbf-wrapped.community",
+  "version": 1,
+  "year": 2026,
+  "environment": "development",
+  "as_of": "2026-12-03T10:00:00Z",
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "starts_on": "2026-01-01",
+    "ends_on": "2027-01-01",
+    "launch_on": "2026-10-04"
+  },
+  "min_cell_size": 5,
+  "resolution": {
+    "hour_bins": 6,
+    "series": "week"
+  },
+  "members": {
+    "total": 31,
+    "joined_in_year": 31,
+    "active_30d": 19
+  },
+  "launch_day": {
+    "members": 12,
+    "topics": 27,
+    "posts": 48
+  },
+  "content": {
+    "topics": 186,
+    "replies": 742,
+    "likes": 1204
+  },
+  "replies": {
+    "reply_rate": 0.78,
+    "median_first_reply_hours": 2.4
+  },
+  "hours": [
+    {
+      "from": 0,
+      "to": 4,
+      "share": null,
+      "suppressed": true
+    },
+    {
+      "from": 4,
+      "to": 8,
+      "share": null,
+      "suppressed": true
+    },
+    {
+      "from": 8,
+      "to": 12,
+      "share": 0.152,
+      "suppressed": false
+    },
+    {
+      "from": 12,
+      "to": 16,
+      "share": 0.213,
+      "suppressed": false
+    },
+    {
+      "from": 16,
+      "to": 20,
+      "share": 0.231,
+      "suppressed": false
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "share": 0.35,
+      "suppressed": false
+    }
+  ],
+  "series": [
+    {
+      "starts_on": "2026-10-04",
+      "posts": 96
+    },
+    {
+      "starts_on": "2026-10-11",
+      "posts": 88
+    },
+    {
+      "starts_on": "2026-10-18",
+      "posts": 104
+    },
+    {
+      "starts_on": "2026-10-25",
+      "posts": 121
+    },
+    {
+      "starts_on": "2026-11-01",
+      "posts": 118
+    },
+    {
+      "starts_on": "2026-11-08",
+      "posts": 97
+    },
+    {
+      "starts_on": "2026-11-15",
+      "posts": 102
+    },
+    {
+      "starts_on": "2026-11-22",
+      "posts": 109
+    },
+    {
+      "starts_on": "2026-11-29",
+      "posts": 93
+    },
+    {
+      "starts_on": "2026-12-06",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-13",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-20",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-27",
+      "posts": null,
+      "future": true
+    }
+  ],
+  "categories": {
+    "merged": 2,
+    "rows": [
+      {
+        "name": "校园活动",
+        "slug": "campus-events",
+        "topics": 46,
+        "share": 0.247
+      },
+      {
+        "name": "学习",
+        "slug": "learning",
+        "topics": 38,
+        "share": 0.204
+      },
+      {
+        "name": "官方",
+        "slug": "official",
+        "topics": 27,
+        "share": 0.145
+      },
+      {
+        "name": "资料库",
+        "slug": "library",
+        "topics": 22,
+        "share": 0.118
+      },
+      {
+        "name": "组队",
+        "slug": "team-up",
+        "topics": 17,
+        "share": 0.091
+      },
+      {
+        "name": "商城",
+        "slug": "marketplace",
+        "topics": 14,
+        "share": 0.075
+      },
+      {
+        "name": "其他",
+        "slug": null,
+        "topics": 22,
+        "share": 0.118,
+        "other": true
+      }
+    ]
+  },
+  "calendar": {
+    "official_events": 14,
+    "added_to_calendar": 35
+  },
+  "guides": {
+    "published": 16
+  }
+}

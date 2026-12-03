@@ -1,0 +1,46 @@
+{
+  "schema": "isbf-wrapped.me",
+  "version": 1,
+  "year": 2026,
+  "environment": "development",
+  "as_of": "2026-12-03T10:00:00Z",
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "starts_on": "2026-01-01",
+    "ends_on": "2027-01-01",
+    "launch_on": "2026-10-04"
+  },
+  "has_posts": false,
+  "first_post_on": null,
+  "topics": 0,
+  "replies": 0,
+  "likes": {
+    "given": 2,
+    "received": 0
+  },
+  "visits": {
+    "days": 13,
+    "map": "1000010000100001000010000100001000010000100001000010000100001",
+    "longest_streak": {
+      "days": 1,
+      "from": "2026-10-04",
+      "to": "2026-10-04"
+    }
+  },
+  "top_category": null,
+  "level": {
+    "number": 0,
+    "name": "LV0"
+  },
+  "calendar": {
+    "official_events_added": 0
+  },
+  "excludes": [
+    "anonymous_posts",
+    "private_messages",
+    "whispers"
+  ],
+  "share": {
+    "available": false
+  }
+}

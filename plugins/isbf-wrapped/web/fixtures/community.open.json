@@ -1,0 +1,301 @@
+{
+  "schema": "isbf-wrapped.community",
+  "version": 1,
+  "year": 2026,
+  "environment": "development",
+  "as_of": "2026-12-03T10:00:00Z",
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "starts_on": "2026-01-01",
+    "ends_on": "2027-01-01",
+    "launch_on": "2026-10-04"
+  },
+  "min_cell_size": 5,
+  "resolution": {
+    "hour_bins": 24,
+    "series": "week"
+  },
+  "members": {
+    "total": 8412,
+    "joined_in_year": 8412,
+    "active_30d": 5126
+  },
+  "launch_day": {
+    "members": 12,
+    "topics": 27,
+    "posts": 48
+  },
+  "content": {
+    "topics": 48630,
+    "replies": 391200,
+    "likes": 1286400
+  },
+  "replies": {
+    "reply_rate": 0.86,
+    "median_first_reply_hours": 0.9
+  },
+  "hours": [
+    {
+      "from": 0,
+      "to": 1,
+      "share": 0.022,
+      "suppressed": false
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "share": 0.013,
+      "suppressed": false
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "share": 0.008,
+      "suppressed": false
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "share": 0.005,
+      "suppressed": false
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "share": 0.004,
+      "suppressed": false
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "share": 0.005,
+      "suppressed": false
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "share": 0.012,
+      "suppressed": false
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "share": 0.026,
+      "suppressed": false
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "share": 0.041,
+      "suppressed": false
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "share": 0.047,
+      "suppressed": false
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "share": 0.05,
+      "suppressed": false
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "share": 0.054,
+      "suppressed": false
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "share": 0.065,
+      "suppressed": false
+    },
+    {
+      "from": 13,
+      "to": 14,
+      "share": 0.059,
+      "suppressed": false
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "share": 0.05,
+      "suppressed": false
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "share": 0.047,
+      "suppressed": false
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "share": 0.049,
+      "suppressed": false
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "share": 0.053,
+      "suppressed": false
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "share": 0.057,
+      "suppressed": false
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "share": 0.062,
+      "suppressed": false
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "share": 0.073,
+      "suppressed": false
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "share": 0.08,
+      "suppressed": false
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "share": 0.072,
+      "suppressed": false
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "share": 0.05,
+      "suppressed": false
+    }
+  ],
+  "series": [
+    {
+      "starts_on": "2026-10-04",
+      "posts": 27100
+    },
+    {
+      "starts_on": "2026-10-11",
+      "posts": 29800
+    },
+    {
+      "starts_on": "2026-10-18",
+      "posts": 31900
+    },
+    {
+      "starts_on": "2026-10-25",
+      "posts": 33400
+    },
+    {
+      "starts_on": "2026-11-01",
+      "posts": 34700
+    },
+    {
+      "starts_on": "2026-11-08",
+      "posts": 35600
+    },
+    {
+      "starts_on": "2026-11-15",
+      "posts": 36200
+    },
+    {
+      "starts_on": "2026-11-22",
+      "posts": 37900
+    },
+    {
+      "starts_on": "2026-11-29",
+      "posts": 36800
+    },
+    {
+      "starts_on": "2026-12-06",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-13",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-20",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-27",
+      "posts": null,
+      "future": true
+    }
+  ],
+  "categories": {
+    "merged": 0,
+    "rows": [
+      {
+        "name": "校园活动",
+        "slug": "campus-events",
+        "topics": 11240,
+        "share": 0.231
+      },
+      {
+        "name": "学习",
+        "slug": "learning",
+        "topics": 9870,
+        "share": 0.203
+      },
+      {
+        "name": "资料库",
+        "slug": "library",
+        "topics": 6310,
+        "share": 0.13
+      },
+      {
+        "name": "商城",
+        "slug": "marketplace",
+        "topics": 5430,
+        "share": 0.112
+      },
+      {
+        "name": "官方",
+        "slug": "official",
+        "topics": 5120,
+        "share": 0.105
+      },
+      {
+        "name": "组队",
+        "slug": "team-up",
+        "topics": 4890,
+        "share": 0.101
+      },
+      {
+        "name": "求职实习",
+        "slug": "careers",
+        "topics": 3960,
+        "share": 0.081
+      },
+      {
+        "name": "反馈",
+        "slug": "feedback",
+        "topics": 1810,
+        "share": 0.037
+      }
+    ]
+  },
+  "calendar": {
+    "official_events": 212,
+    "added_to_calendar": 18450
+  },
+  "guides": {
+    "published": 31
+  }
+}

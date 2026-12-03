@@ -47,6 +47,7 @@
 !/plugins/isbf-resume
 !/plugins/isbf-views
 !/plugins/isbf-workbench-maintenance
+!/plugins/isbf-wrapped
 !/plugins/discourse-details
 !/plugins/discourse-local-dates
 !/plugins/discourse-narrative-bot
@@ -172,3 +173,6 @@ frontend/discourse-i18n/src/index.d.ts.map
 /deploy-work/
 /themes/isbf-brand-visibility-*/
 /themes/isbf-native-logo-*/
+
+# The annual report page is served from its committed build (see plugins/isbf-wrapped/web).
+!/plugins/isbf-wrapped/web/dist/

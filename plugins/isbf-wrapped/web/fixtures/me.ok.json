@@ -1,0 +1,50 @@
+{
+  "schema": "isbf-wrapped.me",
+  "version": 1,
+  "year": 2026,
+  "environment": "development",
+  "as_of": "2026-12-03T10:00:00Z",
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "starts_on": "2026-01-01",
+    "ends_on": "2027-01-01",
+    "launch_on": "2026-10-04"
+  },
+  "has_posts": true,
+  "first_post_on": "2026-10-09",
+  "topics": 7,
+  "replies": 23,
+  "likes": {
+    "given": 41,
+    "received": 58
+  },
+  "visits": {
+    "days": 47,
+    "map": "1101111101110110110111011111111111101101110110110111011011011",
+    "longest_streak": {
+      "days": 12,
+      "from": "2026-10-27",
+      "to": "2026-11-07"
+    }
+  },
+  "top_category": {
+    "name": "学习",
+    "slug": "learning",
+    "topics": 4
+  },
+  "level": {
+    "number": 2,
+    "name": "LV2"
+  },
+  "calendar": {
+    "official_events_added": 3
+  },
+  "excludes": [
+    "anonymous_posts",
+    "private_messages",
+    "whispers"
+  ],
+  "share": {
+    "available": false
+  }
+}
