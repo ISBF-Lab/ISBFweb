@@ -340,7 +340,9 @@ module IsbfAccountSwitch
 
     def target_available?(target)
       target.present? && target.active? && !target.suspended? &&
-        (!SiteSetting.must_approve_users? || target.approved? || target.admin?)
+        (!SiteSetting.must_approve_users? || target.approved? || target.admin?) &&
+        !ScreenedIpAddress.should_block?(request.remote_ip) &&
+        !ScreenedIpAddress.block_admin_login?(target, request.remote_ip)
     end
 
     def target_error(target)

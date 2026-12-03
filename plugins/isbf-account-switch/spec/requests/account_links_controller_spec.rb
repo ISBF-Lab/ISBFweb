@@ -78,6 +78,62 @@ RSpec.describe IsbfAccountSwitch::AccountsController do
     end
   end
 
+  it "preserves the session and grants when verification comes from a blocked IP" do
+    link = Fabricate(:isbf_account_link, user_a: requester, user_b: target, status: :approved)
+    blocked_ip = "192.0.2.41"
+    Fabricate(
+      :screened_ip_address,
+      ip_address: blocked_ip,
+      action_type: ScreenedIpAddress.actions[:block],
+    )
+    sign_in(requester)
+
+    post "/isbf/account-switch/links/#{link.id}/verify.json",
+         params: {
+           password: "target-password",
+         },
+         headers: {
+           "REMOTE_ADDR" => blocked_ip,
+         }
+
+    expect(response.status).to eq(403)
+    expect(link.device_grants).to be_empty
+    get "/session/current.json"
+    expect(response.parsed_body.dig("current_user", "id")).to eq(requester.id)
+  end
+
+  it "rechecks the admin IP allowlist for an already authorized device" do
+    link = Fabricate(:isbf_account_link, user_a: admin, user_b: target, status: :approved)
+    sign_in(admin)
+    post "/isbf/account-switch/links/#{link.id}/verify.json",
+         params: {
+           password: "target-password",
+         }
+    expect(response.status).to eq(200)
+    expect(link.device_grants.active.where(user_id: admin.id)).to exist
+
+    SiteSetting.use_admin_ip_allowlist = true
+    allowed_ip = "192.0.2.42"
+    Fabricate(
+      :screened_ip_address,
+      ip_address: allowed_ip,
+      action_type: ScreenedIpAddress.actions[:allow_admin],
+    )
+    post "/isbf/account-switch/links/#{link.id}/switch.json",
+         headers: {
+           "REMOTE_ADDR" => "192.0.2.43",
+         }
+    expect(response.status).to eq(403)
+    get "/session/current.json"
+    expect(response.parsed_body.dig("current_user", "id")).to eq(target.id)
+
+    post "/isbf/account-switch/links/#{link.id}/switch.json",
+         headers: {
+           "REMOTE_ADDR" => allowed_ip,
+         }
+    expect(response.status).to eq(200)
+  end
+
   it "opens the approval page directly for an administrator" do
     sign_in(admin)
     Discourse.stubs(:plugins_sorted_by_name).returns(
