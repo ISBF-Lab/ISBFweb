@@ -84,6 +84,11 @@ module IsbfAccountSwitch
       target = @verification_target
       verification_method = params[:verification_method].presence || "password"
 
+      if verification_method == "password" &&
+           (SiteSetting.enable_discourse_connect || !SiteSetting.enable_local_logins)
+        return render_error(:target_unavailable, status: :forbidden)
+      end
+
       rate_limit_verification!(target)
       case verification_method
       when "password"
