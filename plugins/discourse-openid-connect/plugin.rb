@@ -49,8 +49,7 @@ on(:before_session_destroy) do |data|
   begin
     uri = URI.parse(end_session_endpoint)
   rescue URI::Error
-    authenticator.oidc_log "Logout: unable to parse end_session_endpoint #{end_session_endpoint}",
-                           error: true
+    authenticator.oidc_log "Logout: unable to parse end_session_endpoint", error: true
   end
 
   authenticator.oidc_log "Logout: Redirecting user_id=#{data[:user].id} to end_session_endpoint"
