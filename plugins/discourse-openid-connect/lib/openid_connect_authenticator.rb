@@ -116,7 +116,7 @@ class OpenIDConnectAuthenticator < Auth::ManagedAuthenticator
         .cache
         .fetch("openid-connect-discovery-#{document_url}", expires_in: 10.minutes) do
           from_cache = false
-          oidc_log("Fetching discovery document from #{document_url}")
+          oidc_log("Fetching discovery document")
           connection =
             Faraday.new(request: { timeout: request_timeout_seconds }) do |c|
               c.use Faraday::Response::RaiseError
@@ -124,12 +124,11 @@ class OpenIDConnectAuthenticator < Auth::ManagedAuthenticator
             end
           JSON.parse(connection.get(document_url).body)
         rescue Faraday::Error, JSON::ParserError => e
-          oidc_log("Fetching discovery document raised error #{e.class} #{e.message}", error: true)
+          oidc_log("Fetching discovery document raised error #{e.class}", error: true)
           nil
         end
 
     oidc_log("Discovery document loaded from cache") if from_cache
-    oidc_log("Discovery document is\n\n#{result.to_yaml}")
 
     result
   end
@@ -199,7 +198,7 @@ class OpenIDConnectAuthenticator < Auth::ManagedAuthenticator
                             if SiteSetting.openid_connect_verbose_logging
                               builder.response :logger,
                                                Rails.logger,
-                                               { bodies: true, formatter: OIDCFaradayFormatter }
+                                               { formatter: OIDCFaradayFormatter }
                             end
 
                             builder.request :url_encoded # form-encode POST params
@@ -233,7 +232,7 @@ class OpenIDConnectAuthenticator < Auth::ManagedAuthenticator
       client_key: OpenSSL::PKey.read(key_pem, key_passcode),
     }
   rescue OpenSSL::OpenSSLError => e
-    oidc_log("Failed to parse mTLS certificate or key: #{e.message}", error: true)
+    oidc_log("Failed to parse mTLS certificate or key: #{e.class}", error: true)
     raise
   end
 

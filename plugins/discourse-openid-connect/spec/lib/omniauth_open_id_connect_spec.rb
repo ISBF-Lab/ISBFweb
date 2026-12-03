@@ -276,6 +276,18 @@ describe OmniAuth::Strategies::OpenIDConnect do
           expect(@app_called).to eq(false)
         end
 
+        it "logs callback stages without including the provider payloads" do
+          messages = []
+          strategy.options.verbose_logger = ->(message) { messages << message }
+
+          expect(strategy.callback_phase[0]).to eq(200)
+          expect(messages).to contain_exactly(
+            "Loaded JWT",
+            "Verified JWT",
+            "Fetched userinfo response",
+          )
+        end
+
         it "exposes id_token_info alongside the userinfo raw_info" do
           expect(strategy.callback_phase[0]).to eq(200)
           expect(strategy.extra[:raw_info]["email"]).to eq("userinfoemail@example.com")

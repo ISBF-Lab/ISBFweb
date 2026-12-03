@@ -126,7 +126,7 @@ module OmniAuth
                  request.params["error"],
                  request.params["error_description"],
                )
-          verbose_log("Error handled, redirecting\n\n#{response.to_yaml}")
+          verbose_log("Error handled, redirecting")
           return redirect(response)
         end
 
@@ -153,7 +153,7 @@ module OmniAuth
             else
               "failed"
             end
-          Rails.logger.error("OIDC Log: request #{detail}: #{e.class} #{e.message}")
+          Rails.logger.error("OIDC Log: request #{detail}: #{e.class}")
           fail!(:openid_connect_request_failed, e)
         end
       end
@@ -165,7 +165,7 @@ module OmniAuth
         @id_token_info ||=
           begin
             decoded = ::JWT.decode(access_token["id_token"], nil, false).first
-            verbose_log("Loaded JWT\n\n#{decoded.to_yaml}")
+            verbose_log("Loaded JWT")
             ::JWT::Claims.verify_payload!(
               decoded,
               :exp,
@@ -179,7 +179,7 @@ module OmniAuth
               raise NonceVerifyError.new "JWT nonce is missing, or does not match"
             end
 
-            verbose_log("Verified JWT\n\n#{decoded.to_yaml}")
+            verbose_log("Verified JWT")
 
             decoded
           end
@@ -189,7 +189,7 @@ module OmniAuth
         @raw_info ||=
           begin
             info = access_token.get(options[:client_options][:userinfo_endpoint]).parsed
-            verbose_log("Fetched userinfo response\n\n#{info.to_yaml}")
+            verbose_log("Fetched userinfo response")
             info
           end
 
