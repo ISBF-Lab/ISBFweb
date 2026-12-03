@@ -50,6 +50,26 @@ RSpec.describe Jobs::ZendeskJob do
   context "with zendesk enabled" do
     let(:zendesk_enabled) { true }
 
+    context "when the post is a whisper" do
+      let(:post) { Fabricate(:post, topic: topic, post_type: Post.types[:whisper]) }
+      let(:zendesk_autogenerate_all_categories) { true }
+
+      it "skips a whisper in a linked topic" do
+        job.expects(:add_comment).never
+        execute
+      end
+
+      context "with no linked ticket" do
+        let(:ticket_id) { nil }
+
+        it "skips the whisper during topic synchronization" do
+          post
+          job.expects(:create_ticket).never
+          job.execute(topic_id: topic.id)
+        end
+      end
+    end
+
     context "when topic has existing zendesk ticket" do
       let(:ticket_id) { "1234" }
 
