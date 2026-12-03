@@ -107,6 +107,10 @@ module IsbfAccountSwitch
       target = @verification_target
       verification_method = params[:verification_method].presence || "password"
 
+      if verification_method == "password" && !local_login_enabled?
+        return render_error(:target_unavailable, status: :forbidden)
+      end
+
       rate_limit_verification!(target)
       case verification_method
       when "password"
@@ -259,10 +263,12 @@ module IsbfAccountSwitch
       end
     end
 
+    def local_login_enabled?
+      SiteSetting.enable_local_logins && !SiteSetting.enable_discourse_connect
+    end
+
     def email_code_enabled?
-      SiteSetting.enable_local_logins &&
-        SiteSetting.enable_local_logins_via_email &&
-        !SiteSetting.enable_discourse_connect &&
+      local_login_enabled? && SiteSetting.enable_local_logins_via_email &&
         UpcomingChanges.enabled_for_user?(
           :enable_local_logins_via_code,
           current_user

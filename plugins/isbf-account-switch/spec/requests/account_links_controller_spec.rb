@@ -130,6 +130,44 @@ RSpec.describe IsbfAccountSwitch::AccountsController do
     expect(response.status).to eq(403)
   end
 
+  describe "password verification policy" do
+    fab!(:link) do
+      Fabricate(:isbf_account_link, user_a: requester, user_b: target, status: :approved)
+    end
+
+    before { sign_in(requester) }
+
+    shared_examples "blocks password verification" do
+      it "keeps the original session and leaves the device unverified" do
+        post "/isbf/account-switch/links/#{link.id}/verify.json",
+             params: {
+               password: "target-password",
+             }
+
+        expect(response.status).to eq(403)
+        expect(link.device_grants).to be_empty
+        get "/session/current.json"
+        expect(response.parsed_body.dig("current_user", "id")).to eq(requester.id)
+      end
+    end
+
+    context "with local logins disabled" do
+      before { SiteSetting.enable_local_logins = false }
+
+      include_examples "blocks password verification"
+    end
+
+    context "with DiscourseConnect enabled" do
+      before do
+        SiteSetting.discourse_connect_url = "https://id.example.com"
+        SiteSetting.discourse_connect_secret = SecureRandom.hex
+        SiteSetting.enable_discourse_connect = true
+      end
+
+      include_examples "blocks password verification"
+    end
+  end
+
   it "keeps the current session when target verification fails" do
     link = create_link
     link.update!(status: :approved, approved_by: admin, approved_at: Time.zone.now)
