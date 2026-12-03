@@ -110,7 +110,8 @@ module IsbfAccountSwitch
       rate_limit_verification!(target)
       case verification_method
       when "password"
-        unless target.confirm_password?(params.require(:password))
+        password = params.require(:password)
+        unless target.confirm_password?(password) && !target.password_expired?(password)
           return render_error(:invalid_credentials, status: :forbidden)
         end
       when "email_code"
