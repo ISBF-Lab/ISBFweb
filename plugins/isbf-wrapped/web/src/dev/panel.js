@@ -32,6 +32,6 @@ export function mount({ rebuild }) {
   });
   const css = document.createElement("style");
   css.textContent =
-    '.dev-panel{position:fixed;z-index:80;right:12px;bottom:12px;display:flex;gap:12px;padding:8px 10px;background:#1b1b1a;color:#f4f4ed;border:1px solid rgba(244,244,237,.26);font:12px/1.4 system-ui}.dev-panel a{color:#a9d6f8}.dev-panel a[aria-current]{color:#f4f4ed;font-weight:700}.dev-panel button{color:inherit}';
+    ".dev-panel{position:fixed;z-index:80;right:12px;bottom:12px;display:flex;gap:12px;padding:8px 10px;background:#1b1b1a;color:#f4f4ed;border:1px solid rgba(244,244,237,.26);font:12px/1.4 system-ui}.dev-panel a{color:#a9d6f8}.dev-panel a[aria-current]{color:#f4f4ed;font-weight:700}.dev-panel button{color:inherit}";
   document.head.appendChild(css);
 }

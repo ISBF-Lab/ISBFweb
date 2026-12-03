@@ -35,6 +35,7 @@ plugins/isbf-join/web/shared/
 plugins/isbf-join/web/src/*
 !plugins/isbf-join/web/src/application-transport.js
 plugins/isbf-join/web/tests/ads.test.mjs
+plugins/isbf-wrapped/web/dist/
 
 # Preserve pinned upstream questionnaire and license bytes.
 plugins/isbf-mbti/data/upstream/
