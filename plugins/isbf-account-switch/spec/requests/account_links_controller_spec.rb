@@ -237,6 +237,30 @@ RSpec.describe IsbfAccountSwitch::AccountsController do
     expect(IsbfAccountSwitch::DeviceGrant.count).to eq(0)
   end
 
+  it "requires a current target password before authorizing a new device" do
+    link = Fabricate(:isbf_account_link, user_a: requester, user_b: target, status: :approved)
+    sign_in(requester)
+    UserPasswordExpirer.expire_user_password(target)
+
+    post "/isbf/account-switch/links/#{link.id}/verify.json",
+         params: {
+           password: "target-password",
+         }
+
+    expect(response.status).to eq(403)
+    expect(link.device_grants).to be_empty
+    get "/session/current.json"
+    expect(response.parsed_body.dig("current_user", "id")).to eq(requester.id)
+
+    target.update!(password: "new-target-password")
+    post "/isbf/account-switch/links/#{link.id}/verify.json",
+         params: {
+           password: "new-target-password",
+         }
+    expect(response.status).to eq(200)
+    expect(link.device_grants.active.where(user_id: target.id)).to exist
+  end
+
   it "authorizes the device only after valid target credentials" do
     link = create_link
     link.update!(status: :approved, approved_by: admin, approved_at: Time.zone.now)
