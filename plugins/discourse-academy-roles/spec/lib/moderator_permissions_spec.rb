@@ -246,6 +246,16 @@ RSpec.describe DiscourseAcademyRoles::ModeratorPermissions do
       end
     end
 
+    it "limits membership edits on owners-only groups to a moderator who owns the group" do
+      group = Fabricate(:group, visibility_level: Group.visibility_levels[:owners])
+      SiteSetting.moderators_manage_groups = true
+      expect(moderator.guardian.can_edit_group?(group)).to eq(false)
+
+      group.add_owner(moderator)
+      SiteSetting.moderators_manage_groups = false
+      expect(moderator.guardian.can_edit_group?(group)).to eq(true)
+    end
+
     it "independently gates categories, certification memberships and email access" do
       guardian = moderator.guardian
       expect(guardian.can_edit_category?(activity_category)).to eq(false)
