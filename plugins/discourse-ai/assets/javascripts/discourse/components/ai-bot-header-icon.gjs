@@ -6,6 +6,7 @@ import lazyHash from "discourse/helpers/lazy-hash";
 import getURL from "discourse/lib/get-url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import { isForumAssistantHidden } from "../lib/forum-assistant-visibility";
 import { AI_CONVERSATIONS_PANEL } from "../services/ai-conversations-sidebar-manager";
 
 export default class AiBotHeaderIcon extends Component {
@@ -24,7 +25,11 @@ export default class AiBotHeaderIcon extends Component {
   }
 
   get showHeaderButton() {
-    return this.bots.length > 0 && this.siteSettings.ai_bot_add_to_header;
+    return (
+      !isForumAssistantHidden(this.siteSettings) &&
+      this.bots.length > 0 &&
+      this.siteSettings.ai_bot_add_to_header
+    );
   }
 
   get title() {

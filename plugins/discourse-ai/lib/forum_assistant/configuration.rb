@@ -45,8 +45,16 @@ module DiscourseAi
           SiteSetting.ai_forum_assistant_enabled && !paused?
       end
 
+      def self.workbench_hidden?
+        enforced? && SiteSetting.try(:isbf_workbench_enabled) == false
+      end
+
       def self.paused?
-        defined?(::IsbfWorkbenchMaintenance) && ::IsbfWorkbenchMaintenance.paused?("ai_assistant")
+        workbench_hidden? ||
+          (
+            defined?(::IsbfWorkbenchMaintenance) &&
+              ::IsbfWorkbenchMaintenance.paused?("ai_assistant")
+          )
       end
 
       def self.ensure_available!

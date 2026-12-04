@@ -3,6 +3,7 @@
   "themes/isbf-campus-feed/javascripts/discourse/api-initializers/isbf-composer-mentions.gjs",
   "themes/isbf-campus-feed/javascripts/discourse/api-initializers/isbf-forum-assistant.gjs",
   "themes/isbf-campus-feed/javascripts/discourse/api-initializers/isbf-guides-index-header.gjs",
+  "themes/isbf-campus-feed/javascripts/discourse/api-initializers/isbf-workbench-visibility.js",
   "themes/isbf-campus-feed/javascripts/discourse/components/isbf-mbti-history.gjs",
   "themes/isbf-campus-feed/javascripts/discourse/components/isbf-mbti-intro.gjs",
   "themes/isbf-campus-feed/javascripts/discourse/components/isbf-mbti-question.gjs",
@@ -21,6 +22,8 @@
   "themes/isbf-campus-feed/javascripts/discourse/lib/workbench-entries.js",
   "themes/isbf-campus-feed/javascripts/discourse/lib/workbench-glass.js",
   "themes/isbf-campus-feed/javascripts/discourse/lib/workbench-icons.js",
+  "themes/isbf-campus-feed/javascripts/discourse/lib/workbench-visibility.js",
+  "themes/isbf-campus-feed/javascripts/discourse/services/isbf-back-navigation.js",
   "themes/isbf-campus-feed/locales/en.yml",
   "themes/isbf-campus-feed/locales/zh_CN.yml",
   "themes/isbf-campus-feed/settings.yml",
@@ -33,6 +36,7 @@
   "themes/isbf-campus-feed/stylesheets/reply-conversations.scss",
   "themes/isbf-campus-feed/stylesheets/workbench.scss",
   "themes/isbf-campus-feed/test/acceptance/composer-mentions-test.js",
+  "themes/isbf-campus-feed/test/acceptance/workbench-visibility-test.js",
   "themes/isbf-campus-feed/test/integration/account-menu-enclosure-test.gjs",
   "themes/isbf-campus-feed/test/integration/join-menu-test.gjs",
   "themes/isbf-campus-feed/test/integration/mbti-test.gjs",
@@ -40,5 +44,6 @@
   "themes/isbf-campus-feed/test/unit/mbti-drafts-test.js",
   "themes/isbf-campus-feed/test/unit/workbench-colors-test.js",
   "themes/isbf-campus-feed/test/unit/workbench-entries-test.js",
-  "themes/isbf-campus-feed/test/unit/workbench-glass-lifecycle-test.js"
+  "themes/isbf-campus-feed/test/unit/workbench-glass-lifecycle-test.js",
+  "themes/isbf-campus-feed/test/unit/workbench-visibility-test.js"
 ]

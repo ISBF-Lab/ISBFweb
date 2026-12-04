@@ -4,10 +4,12 @@ import { bind } from "discourse/lib/decorators";
 import getURL from "discourse/lib/get-url";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import BackNavigationHistory from "../lib/back-navigation-history";
+import { isClosedWorkbenchPage } from "../lib/workbench-visibility";
 
 export default class ISBFBackNavigation extends Service {
   @service router;
   @service sessionStore;
+  @service siteSettings;
 
   @tracked previousURL = null;
 
@@ -41,14 +43,20 @@ export default class ISBFBackNavigation extends Service {
       return;
     }
     this.captureBrowserEntry();
-    if (this.previousURL) {
+    if (
+      this.previousURL &&
+      !isClosedWorkbenchPage(this.siteSettings, this.previousURL)
+    ) {
       event.preventDefault();
       window.history.back();
     }
   }
 
   href(fallback) {
-    return this.previousURL ?? getURL(fallback);
+    const destination = this.previousURL ?? getURL(fallback);
+    return isClosedWorkbenchPage(this.siteSettings, destination)
+      ? getURL("/")
+      : destination;
   }
 
   @bind

@@ -1,0 +1,4 @@
+isbf_workbench:
+  isbf_workbench_enabled:
+    default: true
+    client: true

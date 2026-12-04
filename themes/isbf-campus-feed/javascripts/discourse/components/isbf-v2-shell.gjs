@@ -19,6 +19,7 @@ import { notificationsEnabled } from "../lib/notification-groups";
 import { officialConfig } from "../lib/official-filters";
 import { isTopTopicsPath } from "../lib/top-topics-scope";
 import { isConversationTopic, isFeedStyleTopic } from "../lib/topic-card-scope";
+import { workbenchEnabled } from "../lib/workbench-visibility";
 import ISBFAlumni from "./isbf-alumni";
 import ISBFExplore from "./isbf-explore";
 import ISBFLearning from "./isbf-learning";
@@ -92,7 +93,7 @@ export default class ISBFV2Shell extends Component {
     if (path === "/isbf/mbti") {
       return "mbti";
     }
-    if (path === "/isbf/workbench") {
+    if (this.showWorkbench && /^\/isbf\/workbench\/?$/.test(path)) {
       return "workbench";
     }
     if (path === "/isbf/alumni") {
@@ -214,6 +215,21 @@ export default class ISBFV2Shell extends Component {
 
   get isWorkbenchHome() {
     return this.pageKind === "workbench";
+  }
+
+  get isGuides() {
+    return this.pageKind === "guides";
+  }
+
+  get showGuides() {
+    return (
+      this.siteSettings.isbf_guides_enabled &&
+      this.siteSettings.isbf_workbench_pause_guides !== true
+    );
+  }
+
+  get showWorkbench() {
+    return workbenchEnabled(this.siteSettings);
   }
 
   get isAlumni() {
@@ -632,13 +648,23 @@ export default class ISBFV2Shell extends Component {
           >{{dIcon "calendar-days"}}<span>{{i18n
                 (themePrefix "isbf_v2.calendar")
               }}</span></a>
-          <a
-            aria-current={{if this.isWorkbench "page"}}
-            class={{if this.isWorkbench "is-active"}}
-            href="/isbf/workbench"
-          >{{dIcon "table-cells-large"}}<span>{{i18n
-                (themePrefix "isbf_v2.workbench")
-              }}</span></a>
+          {{#if this.showWorkbench}}
+            <a
+              aria-current={{if this.isWorkbench "page"}}
+              class={{if this.isWorkbench "is-active"}}
+              href="/isbf/workbench"
+            >{{dIcon "table-cells-large"}}<span>{{i18n
+                  (themePrefix "isbf_v2.workbench")
+                }}</span></a>
+          {{else if this.showGuides}}
+            <a
+              aria-current={{if this.isGuides "page"}}
+              class={{if this.isGuides "is-active"}}
+              href="/guides"
+            >{{dIcon "book-open"}}<span>{{i18n
+                  (themePrefix "isbf_v2.guides")
+                }}</span></a>
+          {{/if}}
         </nav>
       </div>
     {{/if}}

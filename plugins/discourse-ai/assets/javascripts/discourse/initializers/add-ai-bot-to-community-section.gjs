@@ -1,5 +1,6 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
 import { i18n } from "discourse-i18n";
+import { isForumAssistantHidden } from "../lib/forum-assistant-visibility";
 
 export default {
   name: "add-ai-bot-to-community-section",
@@ -32,6 +33,10 @@ export default {
           text = i18n("discourse_ai.ai_bot.shortcut_link");
           title = i18n("discourse_ai.ai_bot.shortcut_title");
           defaultPrefixValue = "discobot";
+
+          get shouldDisplay() {
+            return super.shouldDisplay && !isForumAssistantHidden(siteSettings);
+          }
         };
       });
     });

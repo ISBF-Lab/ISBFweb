@@ -1,0 +1,3 @@
+en:
+  site_settings:
+    isbf_workbench_enabled: "Enable the workbench and its tools. Turn this off to keep only the calendar and user guides available. Existing forum posts remain readable according to their permissions."

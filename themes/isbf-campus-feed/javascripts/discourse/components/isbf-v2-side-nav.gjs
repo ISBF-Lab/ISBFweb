@@ -8,6 +8,7 @@ import {
   feedbackComposeHref,
   isFeedbackPath,
 } from "../lib/feedback-category";
+import { workbenchEnabled } from "../lib/workbench-visibility";
 import ISBFNotificationBell from "./isbf-notification-bell";
 import ISBFV2AccountMenu from "./isbf-v2-account-menu";
 import ISBFV2Brand from "./isbf-v2-brand";
@@ -18,6 +19,7 @@ export default class ISBFV2SideNav extends Component {
   @service isbfNotifications;
   @service router;
   @service site;
+  @service siteSettings;
 
   get composeHref() {
     const category = feedbackCategory(this.site, settings.feedback_category_id);
@@ -93,6 +95,10 @@ export default class ISBFV2SideNav extends Component {
     );
   }
 
+  get showWorkbench() {
+    return workbenchEnabled(this.siteSettings);
+  }
+
   get bookmarksActive() {
     return /\/activity\/bookmarks(\/|\?|$)/.test(this.router.currentURL ?? "");
   }
@@ -139,13 +145,15 @@ export default class ISBFV2SideNav extends Component {
         >{{dIcon "calendar-days"}}<span>{{i18n
               (themePrefix "isbf_v2.calendar")
             }}</span></a>
-        <a
-          aria-current={{if this.workbenchActive "page"}}
-          class={{if this.workbenchActive "is-active"}}
-          href="/isbf/workbench"
-        >{{dIcon "table-cells-large"}}<span>{{i18n
-              (themePrefix "isbf_v2.workbench")
-            }}</span></a>
+        {{#if this.showWorkbench}}
+          <a
+            aria-current={{if this.workbenchActive "page"}}
+            class={{if this.workbenchActive "is-active"}}
+            href="/isbf/workbench"
+          >{{dIcon "table-cells-large"}}<span>{{i18n
+                (themePrefix "isbf_v2.workbench")
+              }}</span></a>
+        {{/if}}
         <a
           aria-current={{if this.bookmarksActive "page"}}
           class={{if this.bookmarksActive "is-active"}}

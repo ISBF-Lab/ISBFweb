@@ -6,7 +6,10 @@ module DiscourseAi
       PAGE_SIZE = 40
 
       def self.for_user(user)
-        topics = Topic.private_messages_for_user(user).where(user_id: user.id)
+        managed(Topic.private_messages_for_user(user).where(user_id: user.id))
+      end
+
+      def self.managed(topics)
         return topics.none unless Configuration.enforced? || Configuration.paused?
 
         agent_topics =
