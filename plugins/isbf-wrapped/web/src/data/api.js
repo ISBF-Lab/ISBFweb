@@ -27,7 +27,9 @@ async function fixtureCommunity() {
   const mod =
     which === "open"
       ? await import("../../fixtures/community.open.json")
-      : await import("../../fixtures/community.one.json");
+      : which === "launch"
+        ? await import("../../fixtures/community.launch.json")
+        : await import("../../fixtures/community.one.json");
   return structuredClone(mod.default);
 }
 async function fixtureMe() {
@@ -42,7 +44,9 @@ async function fixtureMe() {
   const mod =
     which === "empty"
       ? await import("../../fixtures/me.empty.json")
-      : await import("../../fixtures/me.ok.json");
+      : which === "light"
+        ? await import("../../fixtures/me.light.json")
+        : await import("../../fixtures/me.ok.json");
   return structuredClone(mod.default);
 }
 

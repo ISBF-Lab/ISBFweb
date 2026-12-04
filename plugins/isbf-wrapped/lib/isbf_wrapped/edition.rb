@@ -5,7 +5,7 @@ module ::IsbfWrapped
     CONFIG_PATH = File.expand_path("../../config/editions.yml", __dir__)
     Tier = Struct.new(:min_members, :hour_bins, :series, :category_limit, keyword_init: true)
 
-    attr_reader :year, :timezone, :zone, :starts_on, :ends_on, :launch_on
+    attr_reader :year, :name, :timezone, :zone, :starts_on, :ends_on, :launch_on
 
     def self.enabled
       return [] unless SiteSetting.isbf_wrapped_enabled
@@ -30,12 +30,17 @@ module ::IsbfWrapped
 
     def initialize(year, config)
       @year = year
+      @name = config["name"].presence
       @timezone = config.fetch("timezone")
       @zone = Time.find_zone!(@timezone)
       @starts_on = Date.iso8601(config.fetch("starts_on"))
       @ends_on = Date.iso8601(config.fetch("ends_on"))
       @launch_on = Date.iso8601(config.fetch("launch_on"))
       @tiers = config.fetch("tiers").map { |tier| Tier.new(**tier.symbolize_keys).freeze }
+    end
+
+    def path
+      "/wrapped/#{year}"
     end
 
     def midnight(date)

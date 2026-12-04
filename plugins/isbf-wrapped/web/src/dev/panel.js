@@ -2,8 +2,8 @@
 import { S } from "../state.js";
 
 const OPTIONS = {
-  fixture: ["one", "open", "fail"],
-  me: ["ok", "empty", "error", "rate"],
+  fixture: ["one", "launch", "open", "fail"],
+  me: ["ok", "light", "empty", "error", "rate"],
 };
 
 export function mount({ rebuild }) {

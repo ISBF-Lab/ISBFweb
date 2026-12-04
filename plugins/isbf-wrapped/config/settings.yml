@@ -4,6 +4,10 @@ plugins:
   isbf_wrapped_years:
     default: "2026"
     type: list
+  isbf_wrapped_notify_years:
+    default: ""
+    type: list
+    list_type: compact
   isbf_wrapped_min_cell_size:
     default: 5
     min: 3

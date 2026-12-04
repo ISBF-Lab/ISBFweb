@@ -2,7 +2,17 @@ en:
   site_settings:
     isbf_wrapped_enabled: "Enable the member-only annual review."
     isbf_wrapped_years: "Annual review editions available to members."
+    isbf_wrapped_notify_years: "Editions announced to every member with one notification. Adding a year starts sending; each member gets it once per year, and members who join later are reached within the hour. The year must be enabled."
     isbf_wrapped_min_cell_size: "Minimum number of distinct members required to publish a group statistic."
     isbf_wrapped_community_cache_minutes: "Minutes to cache community reports during an active edition."
     isbf_wrapped_personal_cache_minutes: "Minutes to cache an individual member's report."
     isbf_wrapped_personal_rate_limit_per_hour: "Maximum personal report requests per member per hour."
+  isbf_wrapped:
+    onebox:
+      title: "ISBF-One %{name} %{year}"
+      default_name: "Wrapped"
+      meta: "ISBF-One %{year} in review"
+      open: "Open"
+    notification:
+      title: "ISBF-One %{name}"
+      description: "%{year} in review is ready"

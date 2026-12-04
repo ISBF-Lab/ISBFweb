@@ -3,9 +3,9 @@
     "source": "https://github.com/google/fonts/raw/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
     "source_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
     "license": "OFL-1.1 (OFL-NotoSansSC.txt)",
-    "glyphs": 367,
-    "characters_sha256": "4c2b6e5c1135684b113050f85f59c54ea92cc6e4c5cb0c74df4b8f07f1a45fa2",
-    "output_bytes": 100480
+    "glyphs": 385,
+    "characters_sha256": "12a3fa4ea801e152b5adf856e5cba94ff6dd36581d30b7cafce752e8285aac00",
+    "output_bytes": 105060
   },
   "inter-latin-variable.woff2": {
     "source": "external/isbf-join/web/public/fonts/inter-latin-variable.woff2",

@@ -2,15 +2,19 @@
 
 module ::IsbfWrapped
   module Cache
+    # Bumped whenever a payload gains fields, so a cached payload from before a release is
+    # never served after it. The contract version stays 1: every addition is optional.
+    REVISION = 2
+
     def self.community(report)
       key =
-        "isbf_wrapped:community:v#{VERSION}:#{report.edition.year}:k#{report.minimum}:t#{report.tier.min_members}"
+        "isbf_wrapped:community:v#{VERSION}r#{REVISION}:#{report.edition.year}:k#{report.minimum}:t#{report.tier.min_members}"
       data = fetch(key, report) { community_lifetime(report) }
       report.with_calendar_snapshot(data)
     end
 
     def self.personal(report)
-      key = "isbf_wrapped:me:v#{VERSION}:#{report.edition.year}:#{report.user.id}"
+      key = "isbf_wrapped:me:v#{VERSION}r#{REVISION}:#{report.edition.year}:#{report.user.id}"
       fetch(key, report) { window_lifetime(report, personal_lifetime) }
     end
 

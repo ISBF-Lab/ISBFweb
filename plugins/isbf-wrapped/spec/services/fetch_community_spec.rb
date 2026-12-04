@@ -92,7 +92,77 @@ RSpec.describe IsbfWrapped::FetchCommunity do
 
       payload = described_class.call(edition:)[:payload]
 
-      expect(payload[:replies]).to eq(reply_rate: 1.0, median_first_reply_hours: 2.0)
+      expect(payload[:replies]).to include(
+        reply_rate: 1.0,
+        median_first_reply_hours: 2.0,
+        topics: 5,
+      )
+      expect(payload[:replies][:waits]).to eq(
+        [
+          { from: 0, to: 1, topics: 0, share: 0.0 },
+          { from: 1, to: 6, topics: 5, share: 1.0 },
+          { from: 6, to: 24, topics: 0, share: 0.0 },
+          { from: 24, to: 72, topics: 0, share: 0.0 },
+          { from: 72, to: nil, topics: 0, share: 0.0 },
+        ],
+      )
+    end
+
+    it "merges a wait range answered by too few members into its neighbour" do
+      opened = Time.utc(2026, 10, 6, 8)
+      authors = Fabricate.times(7, :user, created_at: 3.months.ago)
+      responders = Fabricate.times(5, :user, created_at: 3.months.ago)
+      authors.each_with_index do |author, index|
+        original = Fabricate(:post, user: author, created_at: opened)
+        wait = index < 5 ? 20.minutes : 30.hours
+        Fabricate(
+          :post,
+          user: responders[index % 5],
+          topic: original.topic,
+          created_at: opened + wait,
+        )
+      end
+
+      replies = described_class.call(edition:)[:payload][:replies]
+
+      expect(replies[:waits]).to eq(
+        [{ from: 0, to: 72, topics: 7, share: 1.0 }, { from: 72, to: nil, topics: 0, share: 0.0 }],
+      )
+    end
+
+    it "shows how many members replied only when neither side of the split is small" do
+      opened = Time.utc(2026, 10, 6, 8)
+      authors = Fabricate.times(5, :user, created_at: 3.months.ago)
+      responders = Fabricate.times(5, :user, created_at: 3.months.ago)
+      authors
+        .zip(responders)
+        .each do |author, responder|
+          original = Fabricate(:post, user: author, created_at: opened)
+          Fabricate(:post, user: responder, topic: original.topic, created_at: opened + 1.hour)
+        end
+
+      expect(described_class.call(edition:)[:payload][:replies][:responders]).to eq(5)
+    end
+
+    it "hides the number of members who replied when it is below the minimum" do
+      opened = Time.utc(2026, 10, 6, 8)
+      authors = Fabricate.times(5, :user, created_at: 3.months.ago)
+      responders = Fabricate.times(4, :user, created_at: 3.months.ago)
+      Fabricate.times(5, :user, created_at: 3.months.ago)
+      authors.each_with_index do |author, index|
+        original = Fabricate(:post, user: author, created_at: opened)
+        Fabricate(
+          :post,
+          user: responders[index % 4],
+          topic: original.topic,
+          created_at: opened + 1.hour,
+        )
+      end
+
+      replies = described_class.call(edition:)[:payload][:replies]
+
+      expect(replies[:responders]).to be_nil
+      expect(replies[:waits]).to be_nil
     end
 
     it "excludes ineligible users and hidden content while counting public pool posts anonymously" do
@@ -154,7 +224,11 @@ RSpec.describe IsbfWrapped::FetchCommunity do
       expect(payload[:replies]).to eq(status: "unavailable")
       expect(payload[:content]).to include(topics: 0, replies: 0)
       expect(payload[:hours].size).to eq(6)
-      expect(Discourse.cache.read("isbf_wrapped:community:v1:2026:k5:t0")).to be_nil
+      expect(
+        Discourse.cache.read(
+          "isbf_wrapped:community:v1r#{IsbfWrapped::Cache::REVISION}:2026:k5:t0",
+        ),
+      ).to be_nil
     end
 
     it "counts currently published guides first published in the edition" do

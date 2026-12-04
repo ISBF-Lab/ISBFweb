@@ -14,10 +14,10 @@ const load = async (name) =>
   );
 
 test("every fixture satisfies contract v1", async () => {
-  for (const name of ["community.one", "community.open"]) {
+  for (const name of ["community.one", "community.launch", "community.open"]) {
     assert.ok(normalizeCommunity(await load(name)));
   }
-  for (const name of ["me.ok", "me.empty"]) {
+  for (const name of ["me.ok", "me.light", "me.empty"]) {
     assert.ok(normalizeMe(await load(name)));
   }
 });
@@ -72,7 +72,7 @@ test("hour bins must cover the day in order", async () => {
 });
 
 test("the personal payload carries no other member", async () => {
-  for (const name of ["me.ok", "me.empty"]) {
+  for (const name of ["me.ok", "me.light", "me.empty"]) {
     const text = JSON.stringify(await load(name));
     assert.doesNotMatch(text, /username|user_id|"title"/);
   }
@@ -82,11 +82,68 @@ test("a level without a configured name reads as the forum shows it", async () =
   const me = await load("me.ok");
   assert.deepEqual(
     normalizeMe({ ...me, level: { number: 3, name: "" } }).level,
-    { number: 3, name: "LV3" }
+    { number: 3, name: "LV3", count: null }
   );
   assert.deepEqual(
-    normalizeMe({ ...me, level: { number: 0, name: null } }).level,
-    { number: 0, name: "LV0" }
+    normalizeMe({ ...me, level: { number: 0, name: null, count: 6 } }).level,
+    { number: 0, name: "LV0", count: 6 }
   );
   assert.equal(normalizeMe({ ...me, level: null }).level, null);
+});
+
+test("fields added later are optional: an older payload still reads", async () => {
+  const me = await load("me.ok");
+  for (const key of [
+    "first_post",
+    "hours",
+    "weekly",
+    "reading",
+    "people",
+    "categories",
+  ]) {
+    const older = structuredClone(me);
+    delete older[key];
+    assert.ok(normalizeMe(older), key);
+  }
+  const old = normalizeMe({ ...me, first_post: { status: "unavailable" } });
+  assert.equal(old.firstPost, null);
+  const c = await load("community.one");
+  const replies = structuredClone(c.replies);
+  delete replies.waits;
+  delete replies.responders;
+  delete replies.topics;
+  const m = normalizeCommunity({ ...c, replies });
+  assert.equal(m.waits, null);
+  assert.equal(m.responders, null);
+});
+
+test("wait ranges must be adjacent and only the last may be open", async () => {
+  const c = await load("community.one");
+  const waits = structuredClone(c.replies.waits);
+  waits[2].from = 7;
+  assert.throws(
+    () => normalizeCommunity({ ...c, replies: { ...c.replies, waits } }),
+    ContractError
+  );
+  const open = structuredClone(c.replies.waits);
+  open[1].to = null;
+  assert.throws(
+    () => normalizeCommunity({ ...c, replies: { ...c.replies, waits: open } }),
+    ContractError
+  );
+});
+
+test("a suppressed wait range stays unknown, never 0", async () => {
+  const c = await load("community.launch");
+  const waits = structuredClone(c.replies.waits);
+  waits[1] = { from: 1, to: 24, topics: null, share: null, suppressed: true };
+  const m = normalizeCommunity({ ...c, replies: { ...c.replies, waits } });
+  assert.equal(m.waits[1].share, null);
+  assert.equal(m.waits[1].sup, true);
+  assert.equal(pct(m.waits[1].share), "—");
+});
+
+test("personal hours must be 24 counts", async () => {
+  const me = await load("me.ok");
+  assert.throws(() => normalizeMe({ ...me, hours: [1, 2, 3] }), ContractError);
 });

@@ -30,7 +30,8 @@
   "top_category": null,
   "level": {
     "number": 0,
-    "name": "LV0"
+    "name": "LV0",
+    "count": 6
   },
   "calendar": {
     "official_events_added": 0
@@ -42,5 +43,124 @@
   ],
   "share": {
     "available": false
-  }
+  },
+  "first_post": null,
+  "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "weekly": [
+    {
+      "starts_on": "2026-10-04",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 12,
+      "minutes_read": 9
+    },
+    {
+      "starts_on": "2026-10-11",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 8,
+      "minutes_read": 6
+    },
+    {
+      "starts_on": "2026-10-18",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-10-25",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 15,
+      "minutes_read": 12
+    },
+    {
+      "starts_on": "2026-11-01",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 9,
+      "minutes_read": 8
+    },
+    {
+      "starts_on": "2026-11-08",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-11-15",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 11,
+      "minutes_read": 9
+    },
+    {
+      "starts_on": "2026-11-22",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 7,
+      "minutes_read": 5
+    },
+    {
+      "starts_on": "2026-11-29",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 4,
+      "minutes_read": 3
+    },
+    {
+      "starts_on": "2026-12-06",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-13",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-20",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-27",
+      "future": true
+    }
+  ],
+  "reading": {
+    "posts": 66,
+    "minutes": 52
+  },
+  "people": {
+    "replied_to": 0,
+    "replied_by": 0,
+    "liked": 2,
+    "liked_by": 0
+  },
+  "categories": null
 }

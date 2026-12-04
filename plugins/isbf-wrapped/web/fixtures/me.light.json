@@ -1,0 +1,185 @@
+{
+  "schema": "isbf-wrapped.me",
+  "version": 1,
+  "year": 2026,
+  "environment": "development",
+  "as_of": "2026-12-03T10:00:00Z",
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "starts_on": "2026-01-01",
+    "ends_on": "2027-01-01",
+    "launch_on": "2026-10-04"
+  },
+  "has_posts": true,
+  "first_post_on": "2026-11-12",
+  "first_post": {
+    "on": "2026-11-12",
+    "kind": "reply",
+    "category": {
+      "name": "日常",
+      "slug": "daily"
+    },
+    "hour": 21
+  },
+  "topics": 1,
+  "replies": 1,
+  "likes": {
+    "given": 3,
+    "received": 1
+  },
+  "visits": {
+    "days": 9,
+    "map": "0000000000000000000000000000000000000001001000110010000100110",
+    "longest_streak": {
+      "days": 2,
+      "from": "2026-11-15",
+      "to": "2026-11-16"
+    }
+  },
+  "top_category": {
+    "name": "日常",
+    "slug": "daily",
+    "topics": 1
+  },
+  "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
+  ],
+  "weekly": [
+    {
+      "starts_on": "2026-10-04",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-10-11",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-10-18",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-10-25",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-11-01",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 0,
+      "minutes_read": 0
+    },
+    {
+      "starts_on": "2026-11-08",
+      "topics": 0,
+      "replies": 1,
+      "posts_read": 14,
+      "minutes_read": 11
+    },
+    {
+      "starts_on": "2026-11-15",
+      "topics": 1,
+      "replies": 0,
+      "posts_read": 22,
+      "minutes_read": 19
+    },
+    {
+      "starts_on": "2026-11-22",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 9,
+      "minutes_read": 6
+    },
+    {
+      "starts_on": "2026-11-29",
+      "topics": 0,
+      "replies": 0,
+      "posts_read": 12,
+      "minutes_read": 10
+    },
+    {
+      "starts_on": "2026-12-06",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-13",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-20",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-27",
+      "future": true
+    }
+  ],
+  "reading": {
+    "posts": 57,
+    "minutes": 46
+  },
+  "people": {
+    "replied_to": 1,
+    "replied_by": 1,
+    "liked": 2,
+    "liked_by": 1
+  },
+  "categories": [
+    {
+      "name": "日常",
+      "slug": "daily",
+      "topics": 1,
+      "replies": 1
+    }
+  ],
+  "level": {
+    "number": 0,
+    "name": "LV0",
+    "count": 6
+  },
+  "calendar": {
+    "official_events_added": 0
+  },
+  "excludes": [
+    "anonymous_posts",
+    "private_messages",
+    "whispers"
+  ],
+  "share": {
+    "available": false
+  }
+}

@@ -32,7 +32,41 @@
   },
   "replies": {
     "reply_rate": 0.78,
-    "median_first_reply_hours": 2.4
+    "median_first_reply_hours": 2.4,
+    "topics": 172,
+    "responders": 17,
+    "waits": [
+      {
+        "from": 0,
+        "to": 1,
+        "topics": 41,
+        "share": 0.306
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "topics": 38,
+        "share": 0.284
+      },
+      {
+        "from": 6,
+        "to": 24,
+        "topics": 29,
+        "share": 0.216
+      },
+      {
+        "from": 24,
+        "to": 72,
+        "topics": 15,
+        "share": 0.112
+      },
+      {
+        "from": 72,
+        "to": null,
+        "topics": 11,
+        "share": 0.082
+      }
+    ]
   },
   "hours": [
     {
