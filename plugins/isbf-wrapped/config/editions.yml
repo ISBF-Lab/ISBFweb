@@ -1,4 +1,6 @@
+# Each year is one edition. `name` titles the link card and notification for that year.
 2026:
+  name: 元年
   timezone: Asia/Shanghai
   starts_on: "2026-01-01"
   ends_on: "2027-01-01"

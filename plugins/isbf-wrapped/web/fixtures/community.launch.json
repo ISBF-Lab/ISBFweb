@@ -1,0 +1,180 @@
+{
+  "schema": "isbf-wrapped.community",
+  "version": 1,
+  "year": 2026,
+  "environment": "development",
+  "as_of": "2026-12-03T10:00:00Z",
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "starts_on": "2026-01-01",
+    "ends_on": "2027-01-01",
+    "launch_on": "2026-10-04"
+  },
+  "min_cell_size": 5,
+  "resolution": {
+    "hour_bins": 6,
+    "series": "week"
+  },
+  "members": {
+    "total": 26,
+    "joined_in_year": 26,
+    "active_30d": 18
+  },
+  "launch_day": {
+    "members": 9,
+    "topics": 31,
+    "posts": 52
+  },
+  "content": {
+    "topics": 118,
+    "replies": 356,
+    "likes": 612
+  },
+  "replies": {
+    "reply_rate": 0.71,
+    "median_first_reply_hours": 3.2,
+    "topics": 104,
+    "responders": 11,
+    "waits": [
+      {
+        "from": 0,
+        "to": 1,
+        "topics": 28,
+        "share": 0.378
+      },
+      {
+        "from": 1,
+        "to": 24,
+        "topics": 30,
+        "share": 0.405
+      },
+      {
+        "from": 24,
+        "to": null,
+        "topics": 16,
+        "share": 0.216
+      }
+    ]
+  },
+  "hours": [
+    {
+      "from": 0,
+      "to": 4,
+      "share": null,
+      "suppressed": true
+    },
+    {
+      "from": 4,
+      "to": 8,
+      "share": null,
+      "suppressed": true
+    },
+    {
+      "from": 8,
+      "to": 12,
+      "share": 0.18,
+      "suppressed": false
+    },
+    {
+      "from": 12,
+      "to": 16,
+      "share": 0.22,
+      "suppressed": false
+    },
+    {
+      "from": 16,
+      "to": 20,
+      "share": 0.19,
+      "suppressed": false
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "share": 0.34,
+      "suppressed": false
+    }
+  ],
+  "series": [
+    {
+      "starts_on": "2026-10-04",
+      "posts": 38
+    },
+    {
+      "starts_on": "2026-10-11",
+      "posts": 52
+    },
+    {
+      "starts_on": "2026-10-18",
+      "posts": 61
+    },
+    {
+      "starts_on": "2026-10-25",
+      "posts": 44
+    },
+    {
+      "starts_on": "2026-11-01",
+      "posts": 57
+    },
+    {
+      "starts_on": "2026-11-08",
+      "posts": 49
+    },
+    {
+      "starts_on": "2026-11-15",
+      "posts": 40
+    },
+    {
+      "starts_on": "2026-11-22",
+      "posts": 35
+    },
+    {
+      "starts_on": "2026-11-29",
+      "posts": 21
+    },
+    {
+      "starts_on": "2026-12-06",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-13",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-20",
+      "posts": null,
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-27",
+      "posts": null,
+      "future": true
+    }
+  ],
+  "categories": {
+    "merged": 4,
+    "rows": [
+      {
+        "name": "日常",
+        "slug": "daily",
+        "topics": 89,
+        "share": 0.754
+      },
+      {
+        "name": "其他",
+        "slug": null,
+        "topics": 29,
+        "share": 0.246,
+        "other": true
+      }
+    ]
+  },
+  "calendar": {
+    "official_events": 6,
+    "added_to_calendar": null
+  },
+  "guides": {
+    "published": 16
+  }
+}

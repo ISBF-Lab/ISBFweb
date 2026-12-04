@@ -214,14 +214,6 @@ module ::IsbfWrapped
       Arel.sql("COUNT(DISTINCT wrapped_members.id)")
     end
 
-    def local_post_time
-      "(posts.created_at AT TIME ZONE 'UTC' AT TIME ZONE #{quote(edition.timezone)})"
-    end
-
-    def quote(value)
-      Post.connection.quote(value)
-    end
-
     def share(count, total)
       count.fdiv(total).round(3) if count && total.positive?
     end

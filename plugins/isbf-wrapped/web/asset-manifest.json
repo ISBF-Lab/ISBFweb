@@ -1,11 +1,11 @@
 {
   "index.html": {
     "file": "dist/index.html",
-    "sha256": "0bebe50cd0ac54d8adec97142e43f2270d936102c1fb34fd11594c5d9f9d1bfa"
+    "sha256": "187275090bebe49557ff6a8abd182b2832ec7a7da95296efdeff9ea50983d931"
   },
-  "static/index-BlegXV7M.js": {
-    "file": "dist/static/index-BlegXV7M.js",
-    "sha256": "4ded60a3e4bb7479267c0f2f8fd936628320272e2b5b0b569f22ae547b5e447e"
+  "static/index-CCY4xV1k.js": {
+    "file": "dist/static/index-CCY4xV1k.js",
+    "sha256": "36aa710ee66253074e347dba387faa4050a0cbee04e1c9a3917b2cc46f8ebc59"
   },
   "static/inter-latin-variable-Dx4kXJAl.woff2": {
     "file": "dist/static/inter-latin-variable-Dx4kXJAl.woff2",
@@ -15,12 +15,12 @@
     "file": "dist/static/mark-DVxh_qcA.svg",
     "sha256": "aef62b23665e1257386a4ad2a72bbd50168739193ee38241c3f6d37cf67ea59f"
   },
-  "static/noto-sans-sc-wrapped-B2pH6fOg.woff2": {
-    "file": "dist/static/noto-sans-sc-wrapped-B2pH6fOg.woff2",
-    "sha256": "1bfdbbb9a2fb6ea10ca62eadcee0c5b6882808e26c2a15ef8176f735b15b7b44"
+  "static/noto-sans-sc-wrapped-xhd4U3u-.woff2": {
+    "file": "dist/static/noto-sans-sc-wrapped-xhd4U3u-.woff2",
+    "sha256": "c1d7ec32b303bdb41897e00f8093a02545296e29824e46f51ce409ac8f087f97"
   },
-  "static/style-JRZOPwHX.css": {
-    "file": "dist/static/style-JRZOPwHX.css",
-    "sha256": "84f2912986036a35652611801ff1188fbc415c06fbe89938731e081d1456e103"
+  "static/style-Cz_be-w3.css": {
+    "file": "dist/static/style-Cz_be-w3.css",
+    "sha256": "e9740aeb7cb2adb5a2e2cd0804142f3952d0d98a4c3d8f5da7c97be03e4dcd0e"
   }
 }

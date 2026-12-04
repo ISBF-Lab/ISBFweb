@@ -563,6 +563,24 @@ function buildData(RM) {
       { autoAlpha: 1, y: 0, duration: 0.12, ease: "power2.out" },
       2.04
     );
+  const wall = $$("#psWall i");
+  if (wall.length) {
+    tl.fromTo(
+      wall,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        duration: 0.22,
+        ease: "power2.out",
+        stagger: { amount: 0.22, ease: "power1.in" },
+      },
+      2.1
+    );
+  }
+  const units = $$("#psFacts .units");
+  if (units.length) {
+    tl.fromTo(units, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 2.3);
+  }
   setO(A.hand, 0, 1.96, 0.1);
   setO(A.ba, 1, 2.0, 0.1);
   setO(A.bb, 1, 2.0, 0.1);
@@ -613,6 +631,42 @@ function buildData(RM) {
         onUpdate: () => ($("#prePct").textContent = pct(counters.pct.v)),
       },
       3.08
+    );
+  }
+  const answered = $$("#preLattice i.on");
+  if (answered.length) {
+    tl.fromTo(
+      answered,
+      {
+        backgroundColor: "rgba(134,195,245,0)",
+        boxShadow: "inset 0 0 0 1.5px rgba(139,140,132,1)",
+      },
+      {
+        backgroundColor: "rgba(134,195,245,1)",
+        boxShadow: "inset 0 0 0 0px rgba(139,140,132,0)",
+        duration: 0.04,
+        stagger: { amount: 0.26 },
+      },
+      3.08
+    );
+  }
+  const wbars = $$("#preWaits .w-bar");
+  if (wbars.length) {
+    tl.fromTo(
+      wbars,
+      { scaleY: 0, transformOrigin: "50% 100%" },
+      {
+        scaleY: 1,
+        duration: 0.16,
+        ease: "power2.out",
+        stagger: { amount: 0.1, ease: "power1.in" },
+      },
+      3.3
+    ).fromTo(
+      "#preWaits .w-v",
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.08 },
+      3.42
     );
   }
   if ($(".band-solid")) {
@@ -713,6 +767,46 @@ function buildMe(RM) {
           scrub: 0.6,
         },
       });
+    }
+    const grow = $$(".wk b, .wd b, .ladder i", sec);
+    if (grow.length) {
+      tl.from(
+        grow,
+        {
+          scaleY: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          stagger: { amount: 0.36, ease: "power1.in" },
+        },
+        0.22
+      );
+    }
+    const rays = $$(".hd-b:not(.zero), .od", sec);
+    if (rays.length) {
+      tl.from(
+        rays,
+        {
+          drawSVG: "0% 0%",
+          duration: 0.5,
+          ease: "power2.out",
+          stagger: { amount: 0.5, ease: "power1.in" },
+        },
+        0.18
+      );
+    }
+    const pts = $$(".ppl i, .ot, .or", sec);
+    if (pts.length) {
+      tl.from(
+        pts,
+        {
+          scale: 0,
+          transformOrigin: "50% 50%",
+          duration: 0.4,
+          ease: "wrapOut",
+          stagger: { amount: 0.4, ease: "power1.in" },
+        },
+        0.34
+      );
     }
     const arcs = $$(".lk-out, .lk-in", sec);
     if (arcs.length) {

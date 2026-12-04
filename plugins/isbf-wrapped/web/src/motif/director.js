@@ -13,6 +13,7 @@ export const DIR = { scale: 1 };
 const COL = {
   paper: [244, 244, 237],
   sky: [134, 195, 245],
+  sun: [242, 181, 92],
   ink: [16, 16, 16],
   deep: [7, 7, 7],
 };

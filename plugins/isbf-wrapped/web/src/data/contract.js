@@ -30,6 +30,54 @@ const optInt = (v, path) => {
   need(isInt(v), path, "expected a non-negative integer or null");
   return v;
 };
+const optArray = (v, path) => {
+  if (missing(v)) {
+    return null;
+  }
+  need(Array.isArray(v), path, "expected an array");
+  return v;
+};
+const catRef = (c, path) => {
+  if (c == null) {
+    return null;
+  }
+  need(typeof c.name === "string" && c.name, `${path}.name`);
+  return { n: c.name, slug: c.slug || null };
+};
+
+/** First-reply waits arrive as adjacent hour ranges; the last one may be open-ended. */
+function waitsOf(raw) {
+  const rows = optArray(raw, "replies.waits");
+  if (!rows || !rows.length) {
+    return null;
+  }
+  let prev = 0;
+  const bins = rows.map((r, i) => {
+    const path = `replies.waits[${i}]`;
+    need(
+      isInt(r.from) && r.from === prev,
+      `${path}.from`,
+      "ranges must be adjacent"
+    );
+    need(
+      r.to == null ? i === rows.length - 1 : isInt(r.to) && r.to > r.from,
+      `${path}.to`
+    );
+    prev = r.to;
+    const sup = !!r.suppressed || r.share == null;
+    if (!sup) {
+      need(isShare(r.share), `${path}.share`);
+    }
+    return {
+      from: r.from,
+      to: r.to ?? null,
+      v: optInt(r.topics, `${path}.topics`),
+      share: sup ? null : r.share,
+      sup,
+    };
+  });
+  return bins;
+}
 
 function header(json, schema) {
   need(json && typeof json === "object", "$", "expected an object");
@@ -181,6 +229,10 @@ export function normalizeCommunity(json) {
         ),
         rep.median_first_reply_hours);
 
+  const responders = optInt(rep.responders, "replies.responders");
+  const replyTopics = optInt(rep.topics, "replies.topics");
+  const waits = waitsOf(rep.waits);
+
   const cal = missing(json.calendar) ? {} : json.calendar;
   const guides = missing(json.guides) ? {} : json.guides;
 
@@ -198,6 +250,9 @@ export function normalizeCommunity(json) {
     likes: optInt(c.likes, "content.likes"),
     replyRate,
     medianH,
+    responders,
+    replyTopics,
+    waits,
     hours,
     series,
     cats,
@@ -215,11 +270,82 @@ function levelOf(level) {
     return null;
   }
   const number = Number.isInteger(level.number) ? level.number : null;
+  const count =
+    Number.isInteger(level.count) && level.count > 0 ? level.count : null;
   const name = typeof level.name === "string" ? level.name.trim() : "";
   if (name) {
-    return { number, name };
+    return { number, name, count };
   }
-  return number === null ? null : { number, name: `LV${number}` };
+  return number === null ? null : { number, name: `LV${number}`, count };
+}
+
+function firstPostOf(f) {
+  if (missing(f)) {
+    return null;
+  }
+  need(isDate(f.on), "first_post.on");
+  need(f.kind === "topic" || f.kind === "reply", "first_post.kind");
+  if (f.hour != null) {
+    need(isInt(f.hour) && f.hour < 24, "first_post.hour");
+  }
+  return {
+    on: f.on,
+    kind: f.kind,
+    cat: catRef(f.category, "first_post.category"),
+    hour: f.hour ?? null,
+  };
+}
+
+function hoursOf(raw) {
+  const rows = optArray(raw, "hours");
+  if (!rows) {
+    return null;
+  }
+  need(rows.length === 24, "hours", "expected 24 hourly counts");
+  return rows.map((v, i) => optInt(v, `hours[${i}]`) ?? 0);
+}
+
+function weeklyOf(raw) {
+  const rows = optArray(raw, "weekly");
+  if (!rows || !rows.length) {
+    return null;
+  }
+  return rows.map((r, i) => {
+    const path = `weekly[${i}]`;
+    need(isDate(r.starts_on), `${path}.starts_on`);
+    return {
+      startsOn: r.starts_on,
+      future: !!r.future,
+      topics: optInt(r.topics, `${path}.topics`) ?? 0,
+      replies: optInt(r.replies, `${path}.replies`) ?? 0,
+      read: optInt(r.posts_read, `${path}.posts_read`),
+      minutes: optInt(r.minutes_read, `${path}.minutes_read`),
+    };
+  });
+}
+
+function peopleOf(p) {
+  if (missing(p)) {
+    return null;
+  }
+  return {
+    repliedTo: optInt(p.replied_to, "people.replied_to"),
+    repliedBy: optInt(p.replied_by, "people.replied_by"),
+    liked: optInt(p.liked, "people.liked"),
+    likedBy: optInt(p.liked_by, "people.liked_by"),
+  };
+}
+
+function myCategoriesOf(raw) {
+  const rows = optArray(raw, "categories");
+  if (!rows || !rows.length) {
+    return null;
+  }
+  return rows.map((r, i) => ({
+    ...catRef(r, `categories[${i}]`),
+    topics: optInt(r.topics, `categories[${i}].topics`) ?? 0,
+    replies: optInt(r.replies, `categories[${i}].replies`) ?? 0,
+  }));
 }
 
 export function normalizeMe(json) {
@@ -240,6 +366,7 @@ export function normalizeMe(json) {
     need(isDate(json.first_post_on), "first_post_on");
   }
   const likes = json.likes || {};
+  const reading = missing(json.reading) ? null : json.reading;
   return {
     ...h,
     hasPosts: json.has_posts,
@@ -262,6 +389,17 @@ export function normalizeMe(json) {
           }
         : null,
     level: levelOf(json.level),
+    firstPost: firstPostOf(json.first_post),
+    hours: hoursOf(json.hours),
+    weekly: weeklyOf(json.weekly),
+    reading: reading
+      ? {
+          posts: optInt(reading.posts, "reading.posts"),
+          minutes: optInt(reading.minutes, "reading.minutes"),
+        }
+      : null,
+    people: peopleOf(json.people),
+    cats: myCategoriesOf(json.categories),
     events: optInt(
       json.calendar && json.calendar.official_events_added,
       "calendar.official_events_added"

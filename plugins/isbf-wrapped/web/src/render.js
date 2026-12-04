@@ -1,10 +1,11 @@
 import releases from "../content/2026/releases.json";
-import { longestRun } from "./lib/calendar.js";
 import { arcPt, sector, smoothPath, splitCubic } from "./lib/geometry.js";
+import { apportion, hueClass, hueMap } from "./lib/palette.js";
 import { dotPlan } from "./lib/scale.js";
 import {
   $,
   $$,
+  applyRatios,
   clamp,
   el,
   esc,
@@ -14,7 +15,9 @@ import {
   pad,
   pct,
   rng,
+  waitLabel,
 } from "./lib/util.js";
+import { renderMe } from "./render-me.js";
 import { isPort, rm, S, viewW } from "./state.js";
 
 export const AST =
@@ -25,6 +28,7 @@ export const orbState = {
   unit: 1,
   cats: null,
   hours: null,
+  hues: null,
   readV: null,
   readL: null,
 };
@@ -467,8 +471,16 @@ function renderData(m, P, vw, vh) {
   const C = m.cats;
   orbState.cats = C;
   const blades = el("g", { class: "blades" }, os);
+  const bladeHues = hueMap(C ? C.rows : []);
   (C ? C.rows : []).forEach((r, i) =>
-    el("path", { class: "blade" + (r.sup ? " sup" : ""), "data-i": i }, blades)
+    el(
+      "path",
+      {
+        class: `blade ${hueClass(bladeHues, r)}` + (r.sup ? " sup" : ""),
+        "data-i": i,
+      },
+      blades
+    )
   );
   el(
     "circle",
@@ -551,60 +563,193 @@ function renderData(m, P, vw, vh) {
   }
 
   /* spaces */
-  $("#psH").textContent = !C
+  const hues = hueMap(C ? C.rows : []);
+  orbState.hues = hues;
+  const top = C && C.rows[0];
+  $("#psH").innerHTML = !C
     ? "分类数据暂时算不出来"
-    : C.rows[0].other
+    : top.other
       ? `主题分散在 ${fmt(C.merged || C.rows.length)} 个分类里`
-      : `${C.rows[0].n}的主题最多`;
+      : `<i class="chip ${hueClass(hues, top)}"></i>${esc(top.n)}的主题最多`;
   $("#psList").innerHTML = (C ? C.rows : [])
     .map(
       (r, i) =>
-        `<li><button class="ps-row" type="button" data-i="${i}" aria-pressed="false"><b>${esc(r.n)}</b><span>${fmt(r.v)}</span><span>${pct(r.share)}</span></button></li>`
+        `<li><button class="ps-row ${hueClass(hues, r)}" type="button" data-i="${i}" aria-pressed="false"><b><i class="chip"></i>${esc(r.n)}</b><span>${fmt(r.v)}</span><span>${pct(r.share)}</span><i class="bar" data-w="${r.share ?? 0}"></i></button></li>`
     )
     .join("");
+  renderWall(m, C, hues, P);
+  const units = (count, kind) => {
+    if (!count) {
+      return "";
+    }
+    const pl = dotPlan(count, 40);
+    return `<span class="units ${kind}" aria-hidden="true">${"<i></i>".repeat(pl.count)}${pl.unit > 1 ? `<small>每个 ${fmt(pl.unit)}</small>` : ""}</span>`;
+  };
   $("#psFacts").innerHTML = [
-    [m.calendar.official, "场官方活动"],
-    [m.calendar.added, "次加进个人日历"],
-    [m.guides, "篇使用指南"],
+    [m.calendar.official, "场官方活动", "dots"],
+    [m.calendar.added, "次加进个人日历", "dots"],
+    [m.guides, "篇使用指南", "ticks"],
   ]
-    .map(([v, t]) => `<div><dt>${t}</dt><dd>${fmt(v)}</dd></div>`)
+    .map(
+      ([v, t, kind]) =>
+        `<div><dt>${t}</dt><dd>${fmt(v)}${units(v, kind)}</dd></div>`
+    )
     .join("");
   bindIsolate();
 
   /* reply */
-  $("#prePct").textContent = pct(m.replyRate);
-  $("#prePct").classList.toggle("is-null", m.replyRate == null);
+  renderReply(m, P, vw, vh);
+}
+
+/* Every topic as one stem, coloured by its category and grouped in the ranking's order. */
+function renderWall(m, C, hues, P) {
+  const wall = $("#psWall"),
+    fig = wall.parentElement;
+  const total = m.topics || 0;
+  fig.hidden = !C || !total;
+  if (fig.hidden) {
+    wall.replaceChildren();
+    return;
+  }
+  // Many category rows leave less height for the wall: fewer marks, fewer rows.
+  const many = C.rows.length > 4;
+  const plan = dotPlan(total, P ? (many ? 90 : 150) : many ? 180 : 260);
+  const known = C.rows.map((r) => (r.sup ? null : r.v));
+  const knownSum = known.reduce((a, v) => a + (v || 0), 0);
+  const per = apportion(
+    known,
+    Math.min(plan.count, Math.round((knownSum / total) * plan.count))
+  );
+  let html = "";
+  C.rows.forEach((r, i) => {
+    html += `<i class="${hueClass(hues, r)}"></i>`.repeat(per[i]);
+  });
+  html += '<i class="hue-o"></i>'.repeat(
+    Math.max(0, plan.count - per.reduce((a, v) => a + v, 0))
+  );
+  wall.innerHTML = html;
+  const maxRows = P ? (many ? 3 : 6) : many ? 3 : 5;
+  const cols = Math.min(
+    P ? 36 : 64,
+    Math.max(P ? 12 : 16, Math.ceil(plan.count / maxRows))
+  );
+  $("#psList").classList.toggle("many", many);
+  $("#pSpaces").classList.toggle("many", many);
+  wall.style.setProperty("--cols", cols);
+  $("#psWallCap").textContent =
+    plan.unit > 1
+      ? `${fmt(total)} 个主题，一根线代表 ${fmt(plan.unit)} 个`
+      : `${fmt(total)} 个主题，一根线一个`;
+}
+
+function renderReply(m, P, vw, vh) {
+  const rate = m.replyRate;
+  $("#prePct").textContent = pct(rate);
+  $("#prePct").classList.toggle("is-null", rate == null);
+  $("#preWho").textContent =
+    m.responders == null ? "" : `${fmt(m.responders)} 位成员回过别人的帖子。`;
   $("#preMed").innerHTML =
     `${m.medianH == null ? "—" : m.medianH}<small>小时</small>`;
   $("#preLikes").innerHTML = `${fmt(m.likes)}<small>次</small>`;
-  const md = $("#medDial");
-  md.replaceChildren();
-  el("circle", { class: "med-track", cx: 60, cy: 60, r: 50 }, md);
-  if (m.medianH != null) {
-    const ang = Math.min(359.9, (m.medianH / 24) * 360),
-      [ex, ey] = arcPt(60, 60, 50, ang);
-    el(
-      "path",
-      {
-        class: "med-arc",
-        d: `M60 10A50 50 0 ${ang > 180 ? 1 : 0} 1 ${ex} ${ey}`,
-      },
-      md
-    );
+
+  /* one dot per topic; the answered share fills from the first dot on */
+  const N = m.replyTopics ?? m.topics ?? 0;
+  const lat = $("#preLattice");
+  lat.parentElement.hidden = !N || rate == null;
+  if (!lat.parentElement.hidden) {
+    const lp = dotPlan(N, P ? 120 : 180);
+    const on = Math.round(rate * lp.count);
+    lat.innerHTML = Array.from(
+      { length: lp.count },
+      (_, i) => `<i${i < on ? ' class="on"' : ""}></i>`
+    ).join("");
+    $("#preLatticeCap").textContent =
+      lp.unit > 1 ? `一个点代表 ${fmt(lp.unit)} 个主题` : "一个点是一个主题";
+  } else {
+    lat.replaceChildren();
   }
+
+  /* how long the answered topics waited, one column per range */
+  const W = m.waits,
+    ws = $("#preWaits");
+  ws.replaceChildren();
+  ws.parentElement.hidden = !W;
+  if (W) {
+    const n = W.length,
+      gap = 12,
+      bw = (600 - gap * (n - 1)) / n,
+      base = 196;
+    const shown = W.filter((b) => !b.sup),
+      max = shown.length ? Math.max(...shown.map((b) => b.share)) : 1;
+    el("line", { class: "w-axis", x1: 0, y1: base, x2: 600, y2: base }, ws);
+    const mw = Math.min(bw * 0.56, 96);
+    W.forEach((b, i) => {
+      const cx = i * (bw + gap) + bw / 2,
+        x = cx - mw / 2,
+        h = b.sup ? 26 : Math.max(6, (b.share / max) * 150);
+      el(
+        "path",
+        {
+          class: "w-bar" + (b.sup ? " sup" : ""),
+          d: `M${x} ${base}V${base - h + 4}Q${x} ${base - h} ${x + 4} ${base - h}H${x + mw - 4}Q${x + mw} ${base - h} ${x + mw} ${base - h + 4}V${base}Z`,
+          "data-b": i,
+        },
+        ws
+      );
+      el(
+        "text",
+        { class: "w-v", x: cx, y: base - h - 12, "text-anchor": "middle" },
+        ws
+      ).textContent = pct(b.share);
+      el(
+        "text",
+        { class: "w-l", x: cx, y: base + 34, "text-anchor": "middle" },
+        ws
+      ).textContent = waitLabel(b.from, b.to);
+    });
+    if (m.medianH != null) {
+      const i = W.findIndex(
+        (b) => m.medianH >= b.from && (b.to == null || m.medianH < b.to)
+      );
+      if (i >= 0) {
+        const b = W[i],
+          f = b.to == null ? 0.25 : (m.medianH - b.from) / (b.to - b.from);
+        el(
+          "circle",
+          { class: "w-med", cx: i * (bw + gap) + f * bw, cy: base, r: 7 },
+          ws
+        );
+      }
+    }
+    $("#preWaitsSr").textContent = W.map(
+      (b) => `${waitLabel(b.from, b.to)}：${pct(b.share)}`
+    ).join("，");
+  }
+
+  /* the band joins an answered topic to the typical wait */
   const rs = $("#replySvg"),
     dst = $("#data .stage").getBoundingClientRect();
   rs.replaceChildren();
   rs.setAttribute("viewBox", `0 0 ${dst.width} ${dst.height}`);
-  const A = P ? [vw * 0.16, vh * 0.44] : [vw * 0.1, vh * 0.82],
-    B = P ? [vw * 0.84, vh * 0.62] : [vw * 0.86, vh * 0.26];
-  const c1 = P
-      ? [A[0], lerp(A[1], B[1], 0.55)]
-      : [lerp(A[0], B[0], 0.55), A[1]],
-    c2 = P ? [B[0], lerp(A[1], B[1], 0.45)] : [lerp(A[0], B[0], 0.45), B[1]];
-  const sp2 = splitCubic(A, c1, c2, B, m.replyRate ?? 0);
+  const at = (node, dx = 0.5, dy = 0.5) => {
+    const r = node.getBoundingClientRect();
+    return [r.left + r.width * dx - dst.left, r.top + r.height * dy - dst.top];
+  };
+  const firstDot = $("#preLattice i.on") || $("#preLattice i");
+  const medNode = $("#preWaits .w-med");
+  const A = firstDot
+      ? at(firstDot)
+      : P
+        ? [vw * 0.1, vh * 0.82]
+        : [vw * 0.16, vh * 0.44],
+    B = medNode ? at(medNode) : at($("#preMed"), 0, 0.5);
+  const dy = B[1] - A[1],
+    sw = P ? vw * 0.18 : vw * 0.12;
+  const c1 = [A[0] - sw, A[1] + dy * 0.45],
+    c2 = [B[0] + sw, B[1] - dy * 0.45];
+  const sp2 = splitCubic(A, c1, c2, B, rate ?? 0);
   el("path", { class: "band-rest", d: sp2.rest }, rs);
-  if (m.replyRate) {
+  if (rate) {
     el("path", { class: "band-solid", d: sp2.first }, rs);
   }
   el(
@@ -616,7 +761,7 @@ function renderData(m, P, vw, vh) {
       "data-o": 0,
       cx: A[0],
       cy: A[1],
-      r: 15,
+      r: 11,
     },
     rs
   );
@@ -629,10 +774,11 @@ function renderData(m, P, vw, vh) {
       "data-o": 0,
       cx: B[0],
       cy: B[1],
-      r: 15,
+      r: 11,
     },
     rs
   );
+  applyRatios($("#data"));
 }
 
 function renderNotes(m) {
@@ -809,154 +955,4 @@ function bindIsolate() {
       set(pinned);
     });
   });
-}
-
-/* 08 · personal act, rendered only after the reveal */
-export function renderMe() {
-  $$("main > .me").forEach((n) => n.remove());
-  const me = S.me;
-  if (!S.revealed || !me) {
-    return;
-  }
-  const ax = S.axis,
-    gate = $("#you");
-  const mk = (cls, inner, ground = "ink") => {
-    const s = document.createElement("section");
-    s.id = cls;
-    s.className = `ch me ${cls}`;
-    s.dataset.ground = ground;
-    s.dataset.chapter = "7";
-    s.innerHTML = `<div class="stage"><div class="wrap grid me-grid">${inner}</div></div>`;
-    return s;
-  };
-  const out = [];
-  const visits = me.visits.slice(0, ax.today + 1);
-  if (!me.hasPosts) {
-    out.push(
-      mk(
-        "me-empty",
-        `<h3 class="zh-d big">这一年，你还在旁观。</h3><div class="txt"><p class="me-sub">开站以来你来过 ${fmt(me.visitDays)} 天，还没有发过帖子。</p><a class="btn btn-sky" href="/new-topic">发第一个主题</a><span class="anc-mini" data-dot="a" data-c="sky"></span></div>`
-      )
-    );
-  } else {
-    const fi = me.first ? ax.index(me.first) : null;
-    const run = longestRun(visits);
-    const st =
-      me.streak && me.streak.from && me.streak.to
-        ? {
-            len: me.streak.len,
-            start: ax.index(me.streak.from),
-            end: ax.index(me.streak.to),
-          }
-        : run;
-    const stems = (hit, streak) =>
-      Array.from({ length: ax.days }, (_, i) => {
-        let c = i > ax.today ? "future" : visits[i] ? "on" : "off";
-        if (streak && st.len > 1 && i >= st.start && i <= st.end) {
-          c += " streak";
-        }
-        if (hit === i) {
-          c += " hit";
-        }
-        const anchor =
-          hit === i || (streak && i === st.end)
-            ? '<b class="anc-h" data-dot="a" data-c="sky"></b>'
-            : "";
-        const tag =
-          streak && st.len > 1 && i === st.start
-            ? `<span class="streak-tag">最长连续 ${st.len} 天</span>`
-            : "";
-        return `<i class="${c}">${anchor}${tag}</i>`;
-      }).join("");
-    if (fi != null) {
-      const d = me.first;
-      out.push(
-        mk(
-          "me-first",
-          `<p class="num big lead">${ax.label(fi)}</p><div class="txt sup"><p class="me-line">你在 ${+d.slice(5, 7)} 月 ${+d.slice(8, 10)} 日发出了第一条帖子。</p><p class="me-sub">那是开站第 ${fi + 1} 天。</p></div><div class="stems deco" aria-hidden="true">${stems(fi, false)}</div>`
-        )
-      );
-    }
-    out.push(
-      mk(
-        "me-words",
-        `<div class="a sup"><p class="num">${fmt(me.topics)}</p><p class="lab">个主题</p></div><div class="b lead"><p class="num">${fmt(me.replies)}<span class="anc-inline" data-dot="a" data-c="sky"></span></p><p class="lab">条回复</p></div>`
-      )
-    );
-    if (me.likesGiven != null && me.likesReceived != null) {
-      out.push(
-        mk(
-          "me-likes",
-          `<div class="row"><div class="lead"><p class="num">${fmt(me.likesGiven)}</p><p class="lab">你点出的赞</p></div><svg viewBox="0 0 1000 400" class="deco" aria-hidden="true"><path class="lk-out" d="M70 200Q500 10 930 200"/><path class="lk-in" d="M930 200Q500 390 70 200"/><circle class="anc" data-dot="a" data-c="sky" cx="70" cy="200" r="20"/><circle class="anc" data-dot="b" data-c="paper" cx="930" cy="200" r="16"/></svg><div class="right sup"><p class="num">${fmt(me.likesReceived)}</p><p class="lab">你收到的赞</p></div></div>`
-        )
-      );
-    }
-    out.push(
-      mk(
-        "me-days",
-        `<p class="big lead"><span class="num">${fmt(me.visitDays)}</span><span class="zh-d">天</span></p><div class="txt sup"><p class="me-line">开站以来的 ${ax.today + 1} 天里，你来过 ${fmt(me.visitDays)} 天。</p>${st.len > 1 ? `<p class="me-sub">最长连着来了 ${st.len} 天。</p>` : ""}</div><div class="stems deco" aria-hidden="true">${stems(null, true)}</div>`
-      )
-    );
-    const C = S.model && S.model.cats;
-    if (me.cat) {
-      // The ring shows the community's category shares with the viewer's own blade lit. When that
-      // category was merged into “其他” (too few authors), there is no blade to light, so no ring.
-      let acc = 0,
-        bl = "",
-        anc = "";
-      (C ? C.rows : []).forEach((r) => {
-        const share = r.share ?? 0,
-          a0 = acc + 0.8,
-          a1 = acc + share * 360 - 0.8,
-          on = r.n === me.cat.n && share > 0;
-        bl += `<path class="blade${on ? " on" : ""}" d="${sector(500, 500, 268, 360, a0, a1)}"/>`;
-        if (on) {
-          const [x, y] = arcPt(500, 500, 314, (a0 + a1) / 2);
-          anc = `<circle class="anc" data-dot="a" data-c="ink" cx="${x}" cy="${y}" r="18"/>`;
-        }
-        acc += share * 360;
-      });
-      const ring = anc
-        ? `<div class="ring deco" aria-hidden="true"><svg viewBox="0 0 1000 1000">${bl}${anc}</svg></div>`
-        : "";
-      const dot = anc
-        ? ""
-        : '<span class="anc-inline" data-dot="a" data-c="sky"></span>';
-      out.push(
-        mk(
-          "me-place",
-          `<p class="zh-d big lead">${esc(me.cat.n)}${dot}</p><div class="txt sup"><p class="me-line">你的 ${fmt(me.topics)} 个主题里，有 ${fmt(me.cat.v)} 个发在这里。</p></div>${ring}`
-        )
-      );
-    }
-    if (me.level) {
-      const ev = me.events || 0;
-      out.push(
-        mk(
-          "me-level",
-          `<p class="num big lead">${esc(me.level.name)}<span class="anc-inline" data-dot="a" data-c="sky"></span></p><div class="txt sup"><p class="me-line">你现在是 ${esc(me.level.name)}。</p>${ev ? `<p class="me-sub">你把 ${fmt(ev)} 个官方活动加进了自己的日历。</p><div class="ev-dots" aria-hidden="true">${"<i></i>".repeat(Math.min(ev, 24))}</div>` : ""}</div>`
-        )
-      );
-    }
-    const facts = [
-      ["第一条", fi != null ? ax.label(fi) : "—"],
-      ["主题", fmt(me.topics)],
-      ["回复", fmt(me.replies)],
-      ["收到的赞", fmt(me.likesReceived)],
-      ["来过", `${fmt(me.visitDays)} 天`],
-      ["等级", me.level ? esc(me.level.name) : "—"],
-    ];
-    out.push(
-      mk(
-        "me-o",
-        `<h3 class="zh-d title lead">这是你的<br>${me.year}。</h3><div class="ring deco" aria-hidden="true"><svg viewBox="0 0 1000 1000"><circle class="o-mine" cx="500" cy="500" r="330"/><circle class="anc" data-dot="a" data-c="ink" cx="830" cy="500" r="26"/><circle class="anc" data-dot="b" data-c="paper" cx="170" cy="500" r="26"/></svg></div><dl class="sup">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join("")}</dl>`,
-        "sky"
-      )
-    );
-  }
-  out.reverse().forEach((s) => gate.after(s));
-  const place = $("#me-place .big");
-  if (place) {
-    place.style.setProperty("--n", [...place.textContent].length);
-  }
 }

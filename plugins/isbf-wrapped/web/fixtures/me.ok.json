@@ -12,6 +12,15 @@
   },
   "has_posts": true,
   "first_post_on": "2026-10-09",
+  "first_post": {
+    "on": "2026-10-09",
+    "kind": "topic",
+    "category": {
+      "name": "学习",
+      "slug": "learning"
+    },
+    "hour": 23
+  },
   "topics": 7,
   "replies": 23,
   "likes": {
@@ -32,9 +41,153 @@
     "slug": "learning",
     "topics": 4
   },
+  "hours": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    1,
+    0,
+    2,
+    3,
+    1,
+    1,
+    2,
+    1,
+    0,
+    1,
+    3,
+    4,
+    5,
+    1
+  ],
+  "weekly": [
+    {
+      "starts_on": "2026-10-04",
+      "topics": 1,
+      "replies": 2,
+      "posts_read": 96,
+      "minutes_read": 80
+    },
+    {
+      "starts_on": "2026-10-11",
+      "topics": 2,
+      "replies": 4,
+      "posts_read": 140,
+      "minutes_read": 121
+    },
+    {
+      "starts_on": "2026-10-18",
+      "topics": 0,
+      "replies": 3,
+      "posts_read": 118,
+      "minutes_read": 95
+    },
+    {
+      "starts_on": "2026-10-25",
+      "topics": 1,
+      "replies": 1,
+      "posts_read": 72,
+      "minutes_read": 60
+    },
+    {
+      "starts_on": "2026-11-01",
+      "topics": 0,
+      "replies": 3,
+      "posts_read": 130,
+      "minutes_read": 104
+    },
+    {
+      "starts_on": "2026-11-08",
+      "topics": 1,
+      "replies": 2,
+      "posts_read": 88,
+      "minutes_read": 70
+    },
+    {
+      "starts_on": "2026-11-15",
+      "topics": 1,
+      "replies": 3,
+      "posts_read": 104,
+      "minutes_read": 85
+    },
+    {
+      "starts_on": "2026-11-22",
+      "topics": 1,
+      "replies": 4,
+      "posts_read": 120,
+      "minutes_read": 99
+    },
+    {
+      "starts_on": "2026-11-29",
+      "topics": 0,
+      "replies": 1,
+      "posts_read": 46,
+      "minutes_read": 38
+    },
+    {
+      "starts_on": "2026-12-06",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-13",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-20",
+      "future": true
+    },
+    {
+      "starts_on": "2026-12-27",
+      "future": true
+    }
+  ],
+  "reading": {
+    "posts": 914,
+    "minutes": 752
+  },
+  "people": {
+    "replied_to": 12,
+    "replied_by": 9,
+    "liked": 15,
+    "liked_by": 11
+  },
+  "categories": [
+    {
+      "name": "学习",
+      "slug": "learning",
+      "topics": 4,
+      "replies": 9
+    },
+    {
+      "name": "校园活动",
+      "slug": "campus-events",
+      "topics": 2,
+      "replies": 8
+    },
+    {
+      "name": "组队",
+      "slug": "team-up",
+      "topics": 1,
+      "replies": 4
+    },
+    {
+      "name": "资料库",
+      "slug": "library",
+      "topics": 0,
+      "replies": 2
+    }
+  ],
   "level": {
     "number": 2,
-    "name": "LV2"
+    "name": "LV2",
+    "count": 6
   },
   "calendar": {
     "official_events_added": 3

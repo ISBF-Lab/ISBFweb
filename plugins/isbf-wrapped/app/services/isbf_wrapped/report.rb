@@ -41,6 +41,14 @@ module ::IsbfWrapped
       )
     end
 
+    def local_post_time
+      "(posts.created_at AT TIME ZONE 'UTC' AT TIME ZONE #{quote(edition.timezone)})"
+    end
+
+    def quote(value)
+      Post.connection.quote(value)
+    end
+
     def optional(section, fallback: UNAVAILABLE)
       yield
     rescue StandardError => e
