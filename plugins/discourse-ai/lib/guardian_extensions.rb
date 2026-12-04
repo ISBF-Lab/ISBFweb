@@ -3,6 +3,7 @@
 module DiscourseAi
   module GuardianExtensions
     def can_create_post_on_topic?(topic)
+      return false if DiscourseAi::ForumAssistant::Policy.hidden_conversation?(topic)
       if DiscourseAi::ForumAssistant::Configuration.restricted?(user) &&
            DiscourseAi::ForumAssistant::Policy.ai_topic?(topic)
         unless DiscourseAi::ForumAssistant::Policy.authorized_conversation?(topic, user)
@@ -10,6 +11,26 @@ module DiscourseAi
         end
       end
       super
+    end
+
+    def can_see_topic?(topic, hide_deleted = true)
+      !DiscourseAi::ForumAssistant::Policy.hidden_conversation?(topic) && super
+    end
+
+    def can_see_post?(post)
+      if DiscourseAi::ForumAssistant::Configuration.workbench_hidden? &&
+           DiscourseAi::ForumAssistant::Policy.managed_topic?(post&.topic)
+        return false
+      end
+      super
+    end
+
+    def visible_topic_scope(scope, deleted: :visible)
+      visible = super
+      return visible unless DiscourseAi::ForumAssistant::Configuration.workbench_hidden?
+
+      hidden_topics = DiscourseAi::ForumAssistant::Conversations.managed(Topic.private_messages)
+      visible.where.not(id: hidden_topics.select(:id))
     end
 
     def can_invite_to?(object, groups = nil)

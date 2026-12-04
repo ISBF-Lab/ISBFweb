@@ -9,6 +9,7 @@ on:
       - "plugins/isbf-learning/**"
       - "plugins/isbf-mbti/**"
       - "plugins/isbf-resume/**"
+      - "plugins/isbf-workbench/**"
       - "plugins/isbf-workbench-maintenance/**"
       - "themes/isbf-campus-feed/**"
 
@@ -113,6 +114,7 @@ jobs:
         run: |
           mkdir -p tmp/workbench-results
           bin/rspec \
+            plugins/isbf-workbench/spec/requests \
             plugins/isbf-workbench-maintenance/spec/lib \
             plugins/isbf-workbench-maintenance/spec/requests \
             plugins/isbf-learning/spec/requests/workbench_maintenance_spec.rb \

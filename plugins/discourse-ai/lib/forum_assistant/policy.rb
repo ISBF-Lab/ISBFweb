@@ -37,6 +37,10 @@ module DiscourseAi
           ((Configuration.enabled? || Configuration.paused?) && managed_topic?(post.topic))
       end
 
+      def self.hidden_conversation?(topic)
+        Configuration.workbench_hidden? && managed_topic?(topic)
+      end
+
       def self.ensure_target_available!(agent_id:, target_user:)
         return unless Configuration.paused?
         assistant_target =

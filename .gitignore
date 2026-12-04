@@ -46,6 +46,7 @@
 !/plugins/isbf-repost
 !/plugins/isbf-resume
 !/plugins/isbf-views
+!/plugins/isbf-workbench
 !/plugins/isbf-workbench-maintenance
 !/plugins/isbf-wrapped
 !/plugins/discourse-details
