@@ -3551,6 +3551,32 @@ body:has(.isbf-v2-shell--bookmarks) {
       bottom: 60px;
     }
   }
+
+  // iOS Safari's form bar above the keyboard can't be hidden from the page,
+  // so the options panel yields its space while the title or body is typed in.
+  // The title and avatar stay: they render inside .composer-fields but are fixed.
+  html.keyboard-visible
+    body:has(.isbf-v2-shell)
+    #reply-control.open:has(.isbf-v2-composer-options):not(
+      :has(.isbf-official-composer)
+    ):has(
+      :is(.isbf-v2-composer-title, .d-editor-textarea-wrapper):focus-within
+    ) {
+    .composer-fields {
+      gap: 0;
+      padding: 0;
+      border-top: 0;
+    }
+
+    .composer-fields .title-and-category,
+    .composer-fields .isbf-v2-anonymous-option {
+      display: none;
+    }
+
+    .d-editor-input {
+      padding-bottom: 72px;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
