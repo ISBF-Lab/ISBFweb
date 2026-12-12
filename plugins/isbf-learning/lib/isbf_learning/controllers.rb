@@ -76,9 +76,10 @@ module IsbfLearning
             search_type: :full_page,
             type_filter: "topic",
             page: page + 1,
-            search_context: Category.find(IsbfLearning.category_id),
+            search_context: @category,
           ).execute
         raise Discourse::InvalidParameters.new("q") if results.error
+        ActiveRecord::Associations::Preloader.new(records: results.posts, associations: :topic).call
         topics = results.posts.map(&:topic).uniq(&:id)
         more = results.more_full_page_results || results.more_posts
       else
@@ -89,7 +90,7 @@ module IsbfLearning
           Topic
             .visible
             .secured(guardian)
-            .where(category_id: IsbfLearning.category_id, archetype: Archetype.default)
+            .where(category_id: @category.id, archetype: Archetype.default)
             .joins(:_custom_fields)
             .where(topic_custom_fields: { name: COURSE_FIELD, value: course["id"] })
             .joins(:first_post)
@@ -107,7 +108,8 @@ module IsbfLearning
         topics = topics.first(limit)
       end
       render json: {
-               resources: topics.filter_map { |topic| IsbfLearning.resource(topic, guardian) },
+               resources:
+                 IsbfLearning.resources(topics, guardian, course:, category_id: @category.id),
                has_more: !!more,
              }
     end
@@ -183,8 +185,8 @@ module IsbfLearning
     end
 
     def check_category
-      category = Category.find_by(id: IsbfLearning.category_id)
-      raise Discourse::InvalidAccess unless category && guardian.can_see_category?(category)
+      @category = Category.find_by(id: IsbfLearning.category_id)
+      raise Discourse::InvalidAccess unless @category && guardian.can_see_category?(@category)
     end
   end
 end

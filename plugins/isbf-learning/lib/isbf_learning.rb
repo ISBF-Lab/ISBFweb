@@ -79,7 +79,7 @@ module IsbfLearning
       resource_libraries.find { |library| reviewable.payload&.[](library::GROUP_FIELD).present? }
   end
 
-  def self.learning_topic?(topic)
+  def self.learning_topic?(topic, category_id: self.category_id)
     category_id && topic&.category_id == category_id && !topic.private_message?
   end
 
@@ -203,15 +203,18 @@ module IsbfLearning
     [course, ids]
   end
 
-  def self.visible_resource?(topic, guardian)
-    unless guardian.user && learning_topic?(topic) && topic.visible && !topic.deleted_at &&
-             guardian.can_see_topic?(topic)
+  def self.visible_resource?(topic, guardian, category_id: self.category_id, held_post_ids: nil)
+    unless guardian.user && learning_topic?(topic, category_id:) && topic.visible &&
+             !topic.deleted_at && guardian.can_see_topic?(topic)
       return false
     end
     post = topic.first_post
-    post && post.post_type == Post.types[:regular] && !post.deleted_at && !post.user_deleted &&
-      !post.hidden? && guardian.can_see_post?(post) &&
-      !(defined?(IsbfModeration::Hold) && IsbfModeration::Hold.persisted?(post))
+    unless post && post.post_type == Post.types[:regular] && !post.deleted_at &&
+             !post.user_deleted && !post.hidden? && guardian.can_see_post?(post)
+      return false
+    end
+    return !held_post_ids.include?(post.id) if held_post_ids
+    !(defined?(IsbfModeration::Hold) && IsbfModeration::Hold.persisted?(post))
   end
 
   def self.file_accessible?(id, user, guardian)
@@ -241,16 +244,52 @@ module IsbfLearning
     can_manage?(guardian) || file[:owner_id] == user.id
   end
 
+  def self.resources(topics, guardian, course:, category_id:)
+    return [] if topics.empty?
+    catalog = course ? { course["id"] => course } : Courses.list.index_by { |item| item["id"] }
+    ActiveRecord::Associations::Preloader.new(
+      records: topics,
+      associations: [
+        :category,
+        :shared_draft,
+        { first_post: [:user, { topic: %i[category shared_draft] }] },
+      ],
+    ).call
+    Topic.preload_custom_fields(topics, RESOURCE_FIELDS)
+
+    held_post_ids =
+      if defined?(IsbfModeration::Hold)
+        PostCustomField
+          .where(
+            post_id: topics.filter_map { |topic| topic.first_post&.id },
+            name: IsbfModeration::Hold::FIELD,
+          )
+          .pluck(:post_id)
+          .to_set
+      end
+    visible =
+      topics.select do |topic|
+        catalog.key?(topic.custom_fields[COURSE_FIELD]) &&
+          visible_resource?(topic, guardian, category_id:, held_post_ids:)
+      end
+    attachments = visible.index_with { |topic| file_ids(topic.custom_fields[FILES_FIELD] || []) }
+    files = Files.metadata_by_id(attachments.values.flatten.uniq)
+    attachments.map do |topic, ids|
+      resource_json(topic, guardian, catalog.fetch(topic.custom_fields[COURSE_FIELD]), ids, files)
+    end
+  end
+
   def self.resource(topic, guardian)
     course = Courses.find(topic.custom_fields[COURSE_FIELD])
     return unless course && visible_resource?(topic, guardian)
+    ids = file_ids(topic.custom_fields[FILES_FIELD] || [])
+    resource_json(topic, guardian, course, ids, Files.metadata_by_id(ids))
+  end
+
+  def self.resource_json(topic, guardian, course, ids, files_by_id)
     post = topic.first_post
     link = topic.custom_fields[LINK_FIELD].presence
-    files =
-      file_ids(topic.custom_fields[FILES_FIELD] || []).filter_map do |id|
-        file = Files.metadata(id)
-        file&.slice(:id, :name, :size, :url)
-      end
+    files = ids.filter_map { |id| files_by_id[id]&.slice(:id, :name, :size, :url) }
     {
       id: topic.id,
       title: topic.title,
@@ -280,6 +319,7 @@ module IsbfLearning
       link_only: link.present?,
     }
   end
+  private_class_method :resource_json
 end
 
 require_relative "isbf_learning/courses"
