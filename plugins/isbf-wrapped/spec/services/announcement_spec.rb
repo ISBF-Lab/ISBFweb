@@ -54,6 +54,50 @@ RSpec.describe IsbfWrapped::Announcement do
     expect(wrapped_notifications.count { |n| n.user_id == newcomer.id }).to eq(1)
   end
 
+  it "keeps delivery history through pruning and still notifies newcomers" do
+    SiteSetting.max_notifications_per_user = 1
+    SiteSetting.isbf_wrapped_notify_years = "2026"
+    described_class.deliver_all
+    original = wrapped_notifications.find { |notice| notice.user_id == member.id }
+    Fabricate(:notification, user: member)
+    Notification.purge_old!
+    expect(Notification.exists?(original.id)).to eq(false)
+    newcomer = Fabricate(:user)
+
+    2.times { Jobs::IsbfWrappedNotifySweep.new.execute({}) }
+
+    expect(wrapped_notifications.map(&:user_id)).to contain_exactly(other_member.id, newcomer.id)
+  end
+
+  it "records a delivery from an older worker and treats the next year independently" do
+    Notification.create!(
+      user: member,
+      notification_type: Notification.types[:custom],
+      data: { message: described_class::MESSAGE, isbf_wrapped_year: 2026 }.to_json,
+    )
+    described_class.notify(member, edition)
+    expect(wrapped_notifications.size).to eq(1)
+    wrapped_notifications.first.destroy!
+    next_year = edition.dup
+    next_year.stubs(:year).returns(2027)
+
+    2.times do
+      described_class.notify(member, edition)
+      described_class.notify(member, next_year)
+    end
+
+    expect(wrapped_notifications.sole.data_hash[:isbf_wrapped_year]).to eq(2027)
+  end
+
+  it "allows a retry after notification creation fails" do
+    Notification.stubs(:create!).raises(ActiveRecord::RecordInvalid.new(Notification.new))
+    expect { described_class.notify(member, edition) }.to raise_error(ActiveRecord::RecordInvalid)
+    Notification.unstub(:create!)
+
+    2.times { described_class.notify(member, edition) }
+    expect(wrapped_notifications.sole.user_id).to eq(member.id)
+  end
+
   it "skips a listed year that is not enabled" do
     SiteSetting.isbf_wrapped_notify_years = "2026|2030"
     SiteSetting.isbf_wrapped_enabled = false

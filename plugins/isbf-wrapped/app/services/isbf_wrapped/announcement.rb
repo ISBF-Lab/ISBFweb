@@ -31,18 +31,40 @@ module ::IsbfWrapped
       Population
         .members
         .where("users.suspended_till IS NULL OR users.suspended_till < ?", Time.zone.now)
-        .where.not(id: delivered(edition).select(:user_id))
-    end
-
-    def self.delivered(edition)
-      marker = Notification.sanitize_sql_like(%("isbf_wrapped_year":#{edition.year}))
-      Notification.where(notification_type: Notification.types[:custom]).where(
-        "data LIKE ?",
-        "%#{marker}%",
-      )
+        .where(<<~SQL, edition.year)
+          NOT EXISTS (
+            SELECT 1 FROM isbf_wrapped_deliveries
+            WHERE user_id = users.id AND year = ?
+          )
+        SQL
     end
 
     def self.notify(user, edition)
+      Notification.transaction(requires_new: true) do
+        claimed = DB.exec(<<~SQL, user_id: user.id, year: edition.year)
+          INSERT INTO isbf_wrapped_deliveries (user_id, year)
+          VALUES (:user_id, :year)
+          ON CONFLICT DO NOTHING
+        SQL
+        next if claimed.zero?
+
+        # A worker running the previous version may have sent this after the backfill.
+        if Notification
+             .where(user_id: user.id, notification_type: Notification.types[:custom])
+             .where(
+               "data::jsonb ->> 'message' = ? AND data::jsonb ->> 'isbf_wrapped_year' = ?",
+               MESSAGE,
+               edition.year.to_s,
+             )
+             .exists?
+          next
+        end
+
+        create_notification(user, edition)
+      end
+    end
+
+    def self.create_notification(user, edition)
       title, description =
         I18n.with_locale(user.effective_locale) do
           name = edition.name || I18n.t("isbf_wrapped.onebox.default_name")
@@ -63,5 +85,6 @@ module ::IsbfWrapped
         }.to_json,
       )
     end
+    private_class_method :create_notification
   end
 end
