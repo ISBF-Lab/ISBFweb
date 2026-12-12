@@ -1,3 +1,4 @@
+import EmberObject from "@ember/object";
 import { themePrefix } from "virtual:theme";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
@@ -101,12 +102,21 @@ export default {
         "setOfficialCalendarItems",
         function (items) {
           this.set(OFFICIAL_CALENDAR_FIELD, items);
-          this.setDraftFieldDirty(
-            OFFICIAL_CALENDAR_FIELD,
-            this.creatingTopic
-              ? items.length > 0
-              : Boolean(this.isbfOfficialCalendarPayload)
-          );
+          const dirty = this.creatingTopic
+            ? items.length > 0
+            : Boolean(this.isbfOfficialCalendarPayload);
+          if (this.setDraftFieldDirty) {
+            this.setDraftFieldDirty(OFFICIAL_CALENDAR_FIELD, dirty);
+          } else if (this.editingFirstPost) {
+            // Older composers only detect extension edits via metaData.
+            const metadata = { ...this.metaData };
+            if (dirty) {
+              metadata[OFFICIAL_CALENDAR_FIELD] = true;
+            } else {
+              delete metadata[OFFICIAL_CALENDAR_FIELD];
+            }
+            this.set("metaData", EmberObject.create(metadata));
+          }
         }
       );
       Composer.serializeOnCreate(
@@ -120,6 +130,13 @@ export default {
 
       extendComposerMethod(api, "serializeDraftData", function (next) {
         const draft = next();
+        if (
+          !this.setDraftFieldDirty &&
+          draft.metaData?.[OFFICIAL_CALENDAR_FIELD]
+        ) {
+          draft.metaData = { ...draft.metaData };
+          delete draft.metaData[OFFICIAL_CALENDAR_FIELD];
+        }
         if (!this.isbfOfficialCalendarPayload) {
           delete draft[OFFICIAL_CALENDAR_FIELD];
           delete draft[OFFICIAL_CALENDAR_DIGEST];

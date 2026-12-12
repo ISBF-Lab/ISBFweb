@@ -149,6 +149,37 @@ module("ISBF | Unit | Model | composer-official-calendar", function (hooks) {
     assert.false(OFFICIAL_CALENDAR_FIELD in this.composer.serializeDraftData());
   });
 
+  test("older composers detect a calendar edit without persisting a dirty marker", async function (assert) {
+    this.composer.setDraftFieldDirty = undefined;
+    await openEdit(this);
+    assert.false(this.composer.anyDirty, "opening the post makes no changes");
+    this.composer.setOfficialCalendarItems([]);
+    assert.true(
+      this.composer.anyDirty,
+      "a calendar-only clear is a pending edit"
+    );
+    const draft = this.composer.serializeDraftData();
+    assert.deepEqual(
+      draft[OFFICIAL_CALENDAR_FIELD],
+      [],
+      "the pending clear is retained"
+    );
+    assert.strictEqual(
+      draft[OFFICIAL_CALENDAR_DIGEST],
+      "first",
+      "the publication baseline is retained"
+    );
+    assert.false(
+      OFFICIAL_CALENDAR_FIELD in draft.metaData,
+      "the marker stays local"
+    );
+    this.composer.setOfficialCalendarItems(this.items);
+    assert.false(
+      this.composer.anyDirty,
+      "restoring the list clears the pending edit"
+    );
+  });
+
   test("reopening a stale draft never pairs a pending clear with the new digest", async function (assert) {
     await openEdit(
       this,
