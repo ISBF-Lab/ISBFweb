@@ -514,14 +514,29 @@ def main():
         payload["language"] = args.language
     try:
         data = normalize_payload(payload)
-        target = args.output_dir / ("resume-" + data["template"] + ".docx")
-        build_docx(data, target)
-        output = {"docx": str(target)}
-        if not args.docx_only:
-            pdf = convert_pdf(target, args.soffice)
-            output.update(pdf=str(pdf), pages=len(PdfReader(pdf).pages))
-            if args.preview:
-                output["preview_files"] = render_preview(pdf, output["pages"])
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="resume-build-", dir=args.output_dir) as staging:
+            target = Path(staging) / ("resume-" + data["template"] + ".docx")
+            build_docx(data, target)
+            output = {"docx": str(args.output_dir / target.name)}
+            if not args.docx_only:
+                pdf = convert_pdf(target, args.soffice)
+                output.update(pdf=str(args.output_dir / pdf.name), pages=len(PdfReader(pdf).pages))
+                if args.preview:
+                    output["preview_files"] = render_preview(pdf, output["pages"])
+
+            # Publish only after all converters succeed. Never overwrite another run.
+            published = []
+            try:
+                for source in Path(staging).iterdir():
+                    destination = args.output_dir / source.name
+                    os.link(source, destination)
+                    published.append((source, destination))
+            except OSError:
+                for source, destination in published:
+                    if destination.exists() and source.samefile(destination):
+                        destination.unlink()
+                raise
         print(json.dumps(output, ensure_ascii=False))
     except ValidationError as error:
         print(json.dumps({"errors": error.errors}, ensure_ascii=False))

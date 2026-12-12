@@ -38,6 +38,7 @@ after_initialize do
   end
 
   require_relative "app/models/isbf_resume/export"
+  require_relative "app/jobs/scheduled/isbf_resume_purge_exports"
   require_relative "app/services/isbf_resume/export/generate"
   require_relative "app/serializers/isbf_resume/export_serializer"
   require_relative "lib/isbf_resume/guardian_extension"
