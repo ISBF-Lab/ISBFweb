@@ -5,8 +5,7 @@ module IsbfCalendar
     self.table_name = "isbf_calendar_official_items"
 
     SNAPSHOT_FIELDS = %w[title schedule_kind starts_at ends_at all_day].freeze
-    PUBLICATION_FIELDS =
-      (SNAPSHOT_FIELDS + %w[location organizer registration_deadline_id]).freeze
+    PUBLICATION_FIELDS = (SNAPSHOT_FIELDS + %w[location organizer registration_deadline_id]).freeze
     REVISION_FIELDS = (SNAPSHOT_FIELDS + %w[cancelled]).freeze
 
     belongs_to :topic, -> { with_deleted }
@@ -14,9 +13,7 @@ module IsbfCalendar
                class_name: "IsbfCalendar::OfficialItem",
                optional: true,
                autosave: true
-    has_many :entries,
-             foreign_key: :source_item_id,
-             class_name: "IsbfCalendar::Entry"
+    has_many :entries, foreign_key: :source_item_id, class_name: "IsbfCalendar::Entry"
 
     validates :title, presence: true, length: { maximum: 120 }
     validates :location, length: { maximum: 255 }
@@ -32,12 +29,35 @@ module IsbfCalendar
 
     scope :active, -> { where(cancelled: false) }
 
+    def self.publication_digest(topic_id, items)
+      active = items.reject(&:cancelled?).sort_by { |item| [item.position, item.id] }
+      rows =
+        active.map do |item|
+          fields =
+            item.publication_snapshot.merge(
+              "starts_at" => item.starts_at.utc.iso8601(6),
+              "ends_at" => item.ends_at.utc.iso8601(6),
+            )
+          [item.id, item.revision, item.position, fields]
+        end
+      Digest::SHA256.hexdigest(JSON.generate([topic_id, rows]))
+    end
+
+    # Legacy composers submit even untouched lists. They can only confirm existing state.
+    def matches_publication?(payload, items)
+      return false unless payload[:id] == id && payload[:revision] == revision
+      if payload.key?(:registration_deadline_index)
+        index = payload[:registration_deadline_index]
+        expected = items.index { |candidate| candidate.id == registration_deadline_id }
+        return false unless schedule_kind == "event" && index.eql?(expected)
+      end
+      self.class.attributes_from_payload(payload).all? { |field, value| self[field] == value }
+    rescue ArgumentError
+      false
+    end
+
     def self.attributes_from_payload(item)
-      attributes =
-        item
-          .with_indifferent_access
-          .slice(*SNAPSHOT_FIELDS, :location, :organizer)
-          .to_h
+      attributes = item.with_indifferent_access.slice(*SNAPSHOT_FIELDS, :location, :organizer).to_h
       attributes["title"] = attributes["title"].to_s.strip
       %w[location organizer].each do |field|
         next unless attributes.key?(field)
@@ -51,9 +71,7 @@ module IsbfCalendar
         Date.iso8601(value)
         attributes[field] = Time.iso8601(value)
       end
-      attributes["all_day"] = ActiveModel::Type::Boolean.new.cast(
-        attributes["all_day"]
-      )
+      attributes["all_day"] = ActiveModel::Type::Boolean.new.cast(attributes["all_day"])
       attributes
     end
 
@@ -67,8 +85,8 @@ module IsbfCalendar
 
     def visible_to?(guardian)
       topic && !topic.deleted_at && IsbfCalendar.official_topic?(topic) &&
-        guardian.can_see?(topic) && topic.first_post &&
-        !topic.first_post.hidden && guardian.can_see?(topic.first_post)
+        guardian.can_see?(topic) && topic.first_post && !topic.first_post.hidden &&
+        guardian.can_see?(topic.first_post)
     end
 
     private
@@ -91,17 +109,15 @@ module IsbfCalendar
         start = starts_at.in_time_zone(TIMEZONE)
         finish = ends_at.in_time_zone(TIMEZONE)
         valid &&=
-          start == start.beginning_of_day &&
-            finish == finish.beginning_of_day && ends_at > starts_at
+          start == start.beginning_of_day && finish == finish.beginning_of_day &&
+            ends_at > starts_at
         valid &&= ends_at == starts_at + 1.day if schedule_kind == "deadline"
       end
       errors.add(:ends_at, I18n.t("isbf_calendar.invalid_time")) unless valid
     end
 
     def advance_revision
-      self.revision += 1 if REVISION_FIELDS.any? { |field|
-        will_save_change_to_attribute?(field)
-      }
+      self.revision += 1 if REVISION_FIELDS.any? { |field| will_save_change_to_attribute?(field) }
     end
 
     def notify_subscribers

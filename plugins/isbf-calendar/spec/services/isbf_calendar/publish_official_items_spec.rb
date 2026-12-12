@@ -17,7 +17,13 @@ RSpec.describe IsbfCalendar::PublishOfficialItems do
     fab!(:category)
     fab!(:topic) { Fabricate(:topic_with_op, category:, user: acting_user) }
 
-    let(:params) { { items: } }
+    let(:params) { publishing_topic.persisted? ? { items:, base_digest: } : { items: } }
+    let(:base_digest) do
+      IsbfCalendar::OfficialItem.publication_digest(
+        topic.id,
+        topic.isbf_official_calendar_items.reload,
+      )
+    end
     let(:dependencies) { { topic: publishing_topic, guardian: acting_user.guardian } }
     let(:publishing_topic) { topic }
     let(:items) do
@@ -212,6 +218,99 @@ RSpec.describe IsbfCalendar::PublishOfficialItems do
       end
 
       it { is_expected.to fail_a_policy(:can_publish) }
+    end
+
+    context "when a removal omits the publication digest" do
+      fab!(:item) { Fabricate(:isbf_calendar_official_item, topic:) }
+
+      let(:params) { { items: } }
+      let(:items) { [] }
+
+      it "rejects the removal without cancelling the activity or notifying subscribers" do
+        expect_not_enqueued_with(job: :isbf_calendar_notify_change) do
+          expect(result).to fail_a_policy(:current_publication)
+        end
+        expect(item.reload).to have_attributes(cancelled: false, revision: 1)
+      end
+    end
+
+    context "when a legacy request changes display information without a publication digest" do
+      fab!(:item) { Fabricate(:isbf_calendar_official_item, topic:, location: "Main hall") }
+
+      let(:params) { { items: } }
+      let(:items) do
+        [item.snapshot.as_json.merge(id: item.id, revision: item.revision, location: "Library")]
+      end
+
+      it "preserves the published location even when the submitted revision matches" do
+        expect(result).to fail_a_policy(:current_publication)
+        expect(item.reload.location).to eq("Main hall")
+      end
+    end
+
+    context "when another publisher adds an activity after the editor opens" do
+      fab!(:item) { Fabricate(:isbf_calendar_official_item, topic:) }
+
+      let(:items) { [item.snapshot.as_json.merge(id: item.id, revision: item.revision)] }
+
+      before { base_digest }
+
+      it "keeps the concurrent addition and sends no cancellation notification" do
+        added_item = Fabricate(:isbf_calendar_official_item, topic:, position: 1)
+
+        expect_not_enqueued_with(job: :isbf_calendar_notify_change) do
+          expect(result).to fail_a_policy(:current_publication)
+        end
+        expect(added_item.reload).to have_attributes(cancelled: false, revision: 1)
+        expect(item.reload).to have_attributes(cancelled: false, revision: 1)
+      end
+    end
+
+    context "when another publisher changes the publication without advancing item revisions" do
+      fab!(:item) { Fabricate(:isbf_calendar_official_item, topic:, position: 0) }
+      fab!(:deadline) { Fabricate(:isbf_calendar_official_deadline, topic:, position: 1) }
+
+      let(:items) { [] }
+
+      before { base_digest }
+
+      it "protects a new location from a stale removal" do
+        item.update!(location: "Main hall")
+
+        expect(result).to fail_a_policy(:current_publication)
+        expect(item.reload).to have_attributes(location: "Main hall", cancelled: false, revision: 1)
+      end
+
+      it "protects a new organizer from a stale removal" do
+        item.update!(organizer: "Student office")
+
+        expect(result).to fail_a_policy(:current_publication)
+        expect(item.reload).to have_attributes(
+          organizer: "Student office",
+          cancelled: false,
+          revision: 1,
+        )
+      end
+
+      it "protects a new item order from a stale removal" do
+        item.update!(position: 1)
+        deadline.update!(position: 0)
+
+        expect(result).to fail_a_policy(:current_publication)
+        expect(topic.isbf_official_calendar_items.active.pluck(:id)).to eq([deadline.id, item.id])
+      end
+
+      it "protects a new registration deadline link from a stale removal" do
+        item.update!(registration_deadline: deadline)
+
+        expect(result).to fail_a_policy(:current_publication)
+        expect(item.reload).to have_attributes(
+          registration_deadline_id: deadline.id,
+          cancelled: false,
+          revision: 1,
+        )
+        expect(deadline.reload).not_to be_cancelled
+      end
     end
 
     context "when an existing source belongs to another topic" do
@@ -604,8 +703,8 @@ RSpec.describe IsbfCalendar::PublishOfficialItems do
       end
     end
 
-    context "when a legacy request edits an activity with a registration deadline" do
-      fab!(:deadline) { Fabricate(:isbf_calendar_official_deadline, topic:) }
+    context "when a legacy request resubmits unchanged items without a publication digest" do
+      fab!(:deadline) { Fabricate(:isbf_calendar_official_deadline, topic:, position: 1) }
       fab!(:item) do
         Fabricate(
           :isbf_calendar_official_item,
@@ -613,9 +712,11 @@ RSpec.describe IsbfCalendar::PublishOfficialItems do
           location: "Main hall",
           organizer: "Student office",
           registration_deadline: deadline,
+          position: 0,
         )
       end
 
+      let(:params) { { items: } }
       let(:items) do
         [item, deadline].map do |source|
           source.snapshot.as_json.merge(id: source.id, revision: source.revision)

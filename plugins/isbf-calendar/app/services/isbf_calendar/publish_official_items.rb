@@ -6,6 +6,7 @@ module IsbfCalendar
 
     params do
       attribute :items
+      attribute :base_digest
       validates :items, length: { maximum: MAX_OFFICIAL_ITEMS }
 
       validate do
@@ -18,34 +19,59 @@ module IsbfCalendar
     policy :can_publish
 
     transaction do
-      step :lock_topic
-      try ArgumentError do
-        step :prepare_items
-        step :link_registration_deadlines
+      model :existing, optional: true
+      policy :current_publication
+      step :snapshot_publication
+      only_if :publishing do
+        try ArgumentError do
+          step :prepare_items
+          step :link_registration_deadlines
+        end
+        step :save_items
       end
-      step :save_items
     end
 
     private
 
     def can_publish(topic:, guardian:)
       IsbfCalendar.official_topic?(topic) && guardian.user &&
-        (
-          guardian.is_staff? ||
-            DiscourseAcademyRoles.official_member?(guardian.user)
-        ) && (!topic.persisted? || guardian.can_edit?(topic.first_post))
+        (guardian.is_staff? || DiscourseAcademyRoles.official_member?(guardian.user)) &&
+        (!topic.persisted? || guardian.can_edit?(topic.first_post))
     end
 
-    def lock_topic(topic:)
-      Topic.where(id: topic.id).lock.pick(:id) if topic.persisted?
+    def fetch_existing(topic:)
+      return [] unless topic.persisted?
+
+      # Lock the parent even when there are no children to lock yet.
+      Topic.select(:id).lock.find(topic.id)
+      OfficialItem.active.where(topic_id: topic.id).order(:position, :id).to_a
     end
 
-    def prepare_items(topic:, params:)
-      existing =
-        topic.persisted? ? OfficialItem.where(topic_id: topic.id).to_a : []
-      context[:before_items] = existing
-        .reject(&:cancelled?)
-        .map { |item| item.publication_snapshot.as_json.merge("id" => item.id) }
+    def current_publication(topic:, params:, existing:)
+      return true unless topic.persisted?
+      if params.base_digest.nil?
+        return(
+          params.items.size == existing.size &&
+            existing.each_with_index.all? do |item, i|
+              item.matches_publication?(params.items[i], existing)
+            end
+        )
+      end
+      params.base_digest == OfficialItem.publication_digest(topic.id, existing)
+    end
+
+    def snapshot_publication(existing:)
+      context[:before_items] = existing.map do |item|
+        item.publication_snapshot.as_json.merge("id" => item.id)
+      end
+      context[:after_items] = context[:before_items]
+    end
+
+    def publishing(topic:, params:)
+      !topic.persisted? || !params.base_digest.nil?
+    end
+
+    def prepare_items(topic:, params:, existing:)
       existing_by_id = existing.index_by(&:id)
       used_ids = Set.new
       context[:items] = params.items.each_with_index.map do |payload, position|
@@ -54,24 +80,18 @@ module IsbfCalendar
             id = payload[:id]
             raise ArgumentError unless id.is_a?(Integer) && used_ids.add?(id)
             record = existing_by_id.fetch(id) { raise ArgumentError }
-            if record.cancelled? || payload[:revision] != record.revision
-              raise ArgumentError
-            end
+            raise ArgumentError if payload[:revision] != record.revision
             record
           else
             topic.isbf_official_calendar_items.build
           end
-        item.assign_attributes(
-          OfficialItem.attributes_from_payload(payload).merge(position:)
-        )
+        item.assign_attributes(OfficialItem.attributes_from_payload(payload).merge(position:))
         item.topic = topic
         item.registration_deadline = nil
         fail! unless item.valid?
         item
       end
-      context[:removed_items] = existing
-        .reject(&:cancelled?)
-        .reject { |item| used_ids.include?(item.id) }
+      context[:removed_items] = existing.reject { |item| used_ids.include?(item.id) }
     end
 
     def link_registration_deadlines(params:, items:)
@@ -83,13 +103,10 @@ module IsbfCalendar
           if payload.key?(:registration_deadline_index)
             raise ArgumentError unless item.schedule_kind == "event"
             index = payload[:registration_deadline_index]
-            valid_index =
-              index.nil? ||
-                (index.is_a?(Integer) && index >= 0 && index < items.length)
+            valid_index = index.nil? || (index.is_a?(Integer) && index >= 0 && index < items.length)
             raise ArgumentError unless valid_index
             items[index] unless index.nil?
-          elsif item.schedule_kind == "event" &&
-                item.registration_deadline_id_in_database
+          elsif item.schedule_kind == "event" && item.registration_deadline_id_in_database
             existing_by_id[item.registration_deadline_id_in_database]
           end
         if deadline
@@ -105,12 +122,8 @@ module IsbfCalendar
 
     def save_items(topic:, items:, removed_items:)
       if topic.persisted?
-        items
-          .sort_by { |item| item.schedule_kind == "deadline" ? 0 : 1 }
-          .each(&:save!)
-        removed_items.each do |item|
-          item.update!(cancelled: true, registration_deadline: nil)
-        end
+        items.sort_by { |item| item.schedule_kind == "deadline" ? 0 : 1 }.each(&:save!)
+        removed_items.each { |item| item.update!(cancelled: true, registration_deadline: nil) }
         topic.association(:isbf_official_calendar_items).reset
       end
       context[:after_items] = items.map do |item|

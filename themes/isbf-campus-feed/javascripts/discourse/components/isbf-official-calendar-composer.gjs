@@ -33,7 +33,7 @@ export default class ISBFOfficialCalendarComposer extends Component {
     this.modal.show(ISBFOfficialCalendarEditor, {
       model: {
         items: model[OFFICIAL_CALENDAR_FIELD] ?? [],
-        onSave: (items) => model.set(OFFICIAL_CALENDAR_FIELD, items),
+        onSave: (items) => model.setOfficialCalendarItems(items),
       },
     });
   }

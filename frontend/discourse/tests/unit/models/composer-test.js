@@ -694,6 +694,46 @@ module("Unit | Model | composer", function (hooks) {
     assert.true(composer.editConflict);
   });
 
+  test("extension edits keep the draft until the post is accepted", async function (assert) {
+    const store = getOwner(this).lookup("service:store");
+    const composer = createComposer.call(this, {
+      action: EDIT,
+      post: store.createRecord("post", { id: 123, post_number: 1 }),
+      topic: store.createRecord("topic", {
+        id: 456,
+        details: { can_edit: true },
+      }),
+      title: "Title",
+      originalTitle: "Title",
+      reply: "My post",
+      originalText: "My post",
+    });
+    assert.false(composer.anyDirty);
+    composer.setDraftFieldDirty("custom", true);
+    assert.true(composer.anyDirty);
+    pretender.put("/t/topic/456", (request) => {
+      assert.true(JSON.parse(request.requestBody).keep_existing_draft);
+      return response({ basic_topic: { title: composer.title } });
+    });
+    pretender.put("/posts/123", () =>
+      response(409, {
+        errors: ["Refresh the list"],
+        can_overwrite: false,
+        error_type: "stale_list",
+      })
+    );
+
+    await assert.rejects(composer.editPost({}));
+    assert.false(
+      composer.editConflict,
+      "the overwrite action stays unavailable"
+    );
+    assert.strictEqual(composer.editConflictType, "stale_list");
+    assert.true(composer.anyDirty);
+    composer.setDraftFieldDirty("custom", false);
+    assert.false(composer.anyDirty);
+  });
+
   test("editPost sends the topic edit-conflict fields", async function (assert) {
     const payload = await editTopicViaComposer.call(this, {
       topicProps: { title: "the original title" },
