@@ -423,12 +423,19 @@ export default class Composer extends RestModel {
     return (this.title || "").trim() !== (this.originalTitle || "").trim();
   }
 
-  @computed("replyDirty", "titleDirty", "canEditTitle", "hasMetaData")
+  @computed(
+    "replyDirty",
+    "titleDirty",
+    "canEditTitle",
+    "hasMetaData",
+    "dirtyDraftFields"
+  )
   get anyDirty() {
     return (
       this.replyDirty ||
       (this.canEditTitle && this.titleDirty) ||
-      this.hasMetaData
+      this.hasMetaData ||
+      Boolean(this.dirtyDraftFields)
     );
   }
 
@@ -889,6 +896,15 @@ export default class Composer extends RestModel {
     return true;
   }
 
+  // Extension fields can change independently of the title and body.
+  setDraftFieldDirty(field, dirty) {
+    const fields = (this.dirtyDraftFields || []).filter((key) => key !== field);
+    if (dirty) {
+      fields.push(field);
+    }
+    this.set("dirtyDraftFields", fields.length ? fields : null);
+  }
+
   composeStateChanged() {
     const oldOpen = this.composerOpened;
     const elem = document.documentElement;
@@ -1086,6 +1102,8 @@ export default class Composer extends RestModel {
       featuredLink: null,
       noBump: false,
       editConflict: false,
+      editConflictType: null,
+      dirtyDraftFields: null,
       reply_to_post_number: null,
       reply_to_user: null,
     });
@@ -1099,7 +1117,7 @@ export default class Composer extends RestModel {
   }
 
   editPost(opts) {
-    this.set("composeState", SAVING);
+    this.setProperties({ composeState: SAVING, editConflictType: null });
 
     const post = this.post;
     const oldCooked = post.cooked;
@@ -1133,7 +1151,12 @@ export default class Composer extends RestModel {
           );
           topicProps.categoryId = topic.get("category.id");
         }
-        promise = promise.then(() => Topic.update(topic, topicProps));
+        // The post request can still reject pending changes after the topic update.
+        promise = promise.then(() =>
+          Topic.update(topic, topicProps, {
+            fastEdit: Boolean(this.dirtyDraftFields),
+          })
+        );
       } else if (topic.details.can_edit_tags) {
         promise = promise.then(() => topic.updateTags(this.tags));
       }
@@ -1163,7 +1186,11 @@ export default class Composer extends RestModel {
       post.setProperties({ cooked: oldCooked });
       this.set("composeState", OPEN);
       if (error.jqXHR && error.jqXHR.status === 409) {
-        this.set("editConflict", true);
+        const conflict = error.jqXHR.responseJSON;
+        this.setProperties({
+          editConflict: conflict?.can_overwrite !== false,
+          editConflictType: conflict?.error_type,
+        });
       }
     });
 

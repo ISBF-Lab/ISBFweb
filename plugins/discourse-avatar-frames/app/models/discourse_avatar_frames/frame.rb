@@ -148,3 +148,30 @@ module DiscourseAvatarFrames
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: discourse_avatar_frames_frames
+#
+#  id                        :bigint           not null, primary key
+#  access_mode               :string(16)       default("granted"), not null
+#  builtin                   :string(64)       default(""), not null
+#  calibration_confirmed     :boolean          default(FALSE), not null
+#  description               :string(500)      default(""), not null
+#  enabled                   :boolean          default(TRUE), not null
+#  key                       :string(64)       not null
+#  name                      :string(100)      default(""), not null
+#  offset_x                  :float            default(0.0), not null
+#  offset_y                  :float            default(0.0), not null
+#  position                  :integer          default(0), not null
+#  scale                     :float            default(120.0), not null
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  image_upload_id           :bigint
+#  minimum_activity_level_id :string(64)
+#  static_upload_id          :bigint
+#
+# Indexes
+#
+#  index_discourse_avatar_frames_frames_on_key  (key) UNIQUE
+#

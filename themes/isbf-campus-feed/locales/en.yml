@@ -362,6 +362,8 @@ en:
     notifications_unread: "Unread notification"
     topic_info: "Topic information and notifications"
     topic_edit_title: "Edit title, category and tags"
+    schedule_conflict: "Someone changed these activities. Load the latest list and discard your activity edits? Your post text will be kept. Cancel to keep your draft."
+    schedule_reload: "Load latest activities"
     schedule_editor_title: "Activity times and deadlines"
     schedule_timezone_hint: "Enter all dates and times in Beijing time (Asia/Shanghai)."
     schedule_name: "Name"

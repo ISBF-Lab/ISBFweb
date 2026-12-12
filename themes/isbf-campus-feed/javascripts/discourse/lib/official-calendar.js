@@ -1,6 +1,7 @@
 import { themePrefix } from "virtual:theme";
 import I18n, { i18n } from "discourse-i18n";
 
+export const OFFICIAL_CALENDAR_DIGEST = "isbf_official_calendar_digest";
 export const OFFICIAL_CALENDAR_FIELD = "isbf_official_calendar_items";
 export const OFFICIAL_TIMEZONE = "Asia/Shanghai";
 

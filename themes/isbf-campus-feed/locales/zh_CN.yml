@@ -355,6 +355,8 @@ zh_CN:
     notifications_unread: "未读通知"
     topic_info: "话题信息与订阅"
     topic_edit_title: "编辑标题、分类和标签"
+    schedule_conflict: "其他人已修改活动。要加载最新活动并放弃本次活动修改吗？正文会保留。取消可保留当前草稿。"
+    schedule_reload: "加载最新活动"
     schedule_editor_title: "活动时间与截止日期"
     schedule_timezone_hint: "所有日期和时间均按北京时间（Asia/Shanghai）填写。"
     schedule_name: "名称"

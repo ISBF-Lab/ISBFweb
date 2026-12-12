@@ -1461,6 +1461,9 @@ export default class ComposerService extends Service {
       })
       .catch((error) => {
         composer.set("disableDrafts", false);
+        if (composer.editConflictType && composer.dirtyDraftFields) {
+          this._saveDraft();
+        }
         if (error) {
           this.appEvents.one("composer:will-open", () => {
             if (
@@ -2225,7 +2228,7 @@ export default class ComposerService extends Service {
     }
   }
 
-  @observes("model.reply", "model.title")
+  @observes("model.reply", "model.title", "model.dirtyDraftFields")
   _shouldSaveDraft() {
     if (
       this.model &&

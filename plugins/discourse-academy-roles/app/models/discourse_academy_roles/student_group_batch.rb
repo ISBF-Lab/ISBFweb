@@ -66,3 +66,29 @@ class DiscourseAcademyRoles::StudentGroupBatch < ActiveRecord::Base
     DistributedMutex.synchronize("academy-group-batch-#{batch_id}", validity: 600, &block)
   end
 end
+
+# == Schema Information
+#
+# Table name: academy_student_group_batches
+#
+#  id              :bigint           not null, primary key
+#  confirmed_at    :datetime
+#  duplicate_count :integer          default(0), not null
+#  expires_at      :datetime         not null
+#  finished_at     :datetime
+#  input_kind      :string           not null
+#  mode            :string           not null
+#  plan            :jsonb            not null
+#  state           :string           default("preview"), not null
+#  version         :integer          default(0), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  actor_id        :bigint           not null
+#  source_batch_id :bigint
+#
+# Indexes
+#
+#  idx_academy_group_batches_pending                       (state,updated_at)
+#  index_academy_student_group_batches_on_actor_id         (actor_id)
+#  index_academy_student_group_batches_on_source_batch_id  (source_batch_id)
+#

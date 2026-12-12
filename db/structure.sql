@@ -180,6 +180,91 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: academy_student_group_batch_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.academy_student_group_batch_items (
+    id bigint NOT NULL,
+    batch_id bigint NOT NULL,
+    registration_id bigint,
+    user_id bigint,
+    source_item_id bigint,
+    "position" integer NOT NULL,
+    student_number character varying(64) NOT NULL,
+    username character varying DEFAULT ''::character varying NOT NULL,
+    status character varying DEFAULT 'ready'::character varying NOT NULL,
+    reason_code character varying DEFAULT ''::character varying NOT NULL,
+    selected boolean DEFAULT false NOT NULL,
+    display_restored boolean DEFAULT false NOT NULL,
+    before_snapshot jsonb DEFAULT '{}'::jsonb NOT NULL,
+    after_snapshot jsonb DEFAULT '{}'::jsonb NOT NULL,
+    steps jsonb DEFAULT '[]'::jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: academy_student_group_batch_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.academy_student_group_batch_items_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: academy_student_group_batch_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.academy_student_group_batch_items_id_seq OWNED BY public.academy_student_group_batch_items.id;
+
+
+--
+-- Name: academy_student_group_batches; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.academy_student_group_batches (
+    id bigint NOT NULL,
+    actor_id bigint NOT NULL,
+    source_batch_id bigint,
+    mode character varying NOT NULL,
+    input_kind character varying NOT NULL,
+    state character varying DEFAULT 'preview'::character varying NOT NULL,
+    plan jsonb DEFAULT '{}'::jsonb NOT NULL,
+    duplicate_count integer DEFAULT 0 NOT NULL,
+    version integer DEFAULT 0 NOT NULL,
+    expires_at timestamp(6) without time zone NOT NULL,
+    confirmed_at timestamp(6) without time zone,
+    finished_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: academy_student_group_batches_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.academy_student_group_batches_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: academy_student_group_batches_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.academy_student_group_batches_id_seq OWNED BY public.academy_student_group_batches.id;
+
+
+--
 -- Name: academy_student_registrations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4568,7 +4653,8 @@ CREATE TABLE public.discourse_avatar_frames_frames (
     scale double precision DEFAULT 120.0 NOT NULL,
     offset_x double precision DEFAULT 0.0 NOT NULL,
     offset_y double precision DEFAULT 0.0 NOT NULL,
-    calibration_confirmed boolean DEFAULT false NOT NULL
+    calibration_confirmed boolean DEFAULT false NOT NULL,
+    minimum_activity_level_id character varying(64)
 );
 
 
@@ -7699,6 +7785,121 @@ ALTER SEQUENCE public.isbf_calendar_official_items_id_seq OWNED BY public.isbf_c
 
 
 --
+-- Name: isbf_guides_guides; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.isbf_guides_guides (
+    id bigint NOT NULL,
+    slug character varying NOT NULL,
+    draft_revision_id bigint,
+    published_revision_id bigint,
+    first_published_at timestamp(6) without time zone,
+    lock_version integer DEFAULT 0 NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: isbf_guides_guides_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.isbf_guides_guides_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: isbf_guides_guides_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.isbf_guides_guides_id_seq OWNED BY public.isbf_guides_guides.id;
+
+
+--
+-- Name: isbf_guides_images; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.isbf_guides_images (
+    id bigint NOT NULL,
+    guide_id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    filename character varying NOT NULL,
+    content_type character varying NOT NULL,
+    sha256 character varying NOT NULL,
+    width integer NOT NULL,
+    height integer NOT NULL,
+    data bytea NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: isbf_guides_images_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.isbf_guides_images_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: isbf_guides_images_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.isbf_guides_images_id_seq OWNED BY public.isbf_guides_images.id;
+
+
+--
+-- Name: isbf_guides_revisions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.isbf_guides_revisions (
+    id bigint NOT NULL,
+    guide_id bigint NOT NULL,
+    editor_id bigint NOT NULL,
+    title character varying NOT NULL,
+    summary character varying DEFAULT ''::character varying NOT NULL,
+    raw text NOT NULL,
+    cooked text NOT NULL,
+    toc jsonb DEFAULT '[]'::jsonb NOT NULL,
+    image_ids jsonb DEFAULT '[]'::jsonb NOT NULL,
+    anchors jsonb DEFAULT '{}'::jsonb NOT NULL,
+    content_digest character varying NOT NULL,
+    published_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    content_format character varying DEFAULT 'markdown'::character varying NOT NULL
+);
+
+
+--
+-- Name: isbf_guides_revisions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.isbf_guides_revisions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: isbf_guides_revisions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.isbf_guides_revisions_id_seq OWNED BY public.isbf_guides_revisions.id;
+
+
+--
 -- Name: isbf_join_applications; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -7799,6 +8000,42 @@ CREATE SEQUENCE public.isbf_post_view_impressions_id_seq
 --
 
 ALTER SEQUENCE public.isbf_post_view_impressions_id_seq OWNED BY public.isbf_post_view_impressions.id;
+
+
+--
+-- Name: isbf_report_abuse_states; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.isbf_report_abuse_states (
+    id bigint NOT NULL,
+    user_id integer NOT NULL,
+    enabled_at timestamp(6) without time zone NOT NULL,
+    burst_restricted_until timestamp(6) without time zone,
+    rejection_restricted_until timestamp(6) without time zone,
+    rejections_counted_through timestamp(6) without time zone,
+    recent_reports jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: isbf_report_abuse_states_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.isbf_report_abuse_states_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: isbf_report_abuse_states_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.isbf_report_abuse_states_id_seq OWNED BY public.isbf_report_abuse_states.id;
 
 
 --
@@ -14520,6 +14757,20 @@ ALTER SEQUENCE public.web_hooks_id_seq OWNED BY public.web_hooks.id;
 
 
 --
+-- Name: academy_student_group_batch_items id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.academy_student_group_batch_items ALTER COLUMN id SET DEFAULT nextval('public.academy_student_group_batch_items_id_seq'::regclass);
+
+
+--
+-- Name: academy_student_group_batches id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.academy_student_group_batches ALTER COLUMN id SET DEFAULT nextval('public.academy_student_group_batches_id_seq'::regclass);
+
+
+--
 -- Name: academy_student_registrations id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15871,6 +16122,27 @@ ALTER TABLE ONLY public.isbf_calendar_official_items ALTER COLUMN id SET DEFAULT
 
 
 --
+-- Name: isbf_guides_guides id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_guides_guides ALTER COLUMN id SET DEFAULT nextval('public.isbf_guides_guides_id_seq'::regclass);
+
+
+--
+-- Name: isbf_guides_images id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_guides_images ALTER COLUMN id SET DEFAULT nextval('public.isbf_guides_images_id_seq'::regclass);
+
+
+--
+-- Name: isbf_guides_revisions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_guides_revisions ALTER COLUMN id SET DEFAULT nextval('public.isbf_guides_revisions_id_seq'::regclass);
+
+
+--
 -- Name: isbf_join_applications id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15889,6 +16161,13 @@ ALTER TABLE ONLY public.isbf_mbti_results ALTER COLUMN id SET DEFAULT nextval('p
 --
 
 ALTER TABLE ONLY public.isbf_post_view_impressions ALTER COLUMN id SET DEFAULT nextval('public.isbf_post_view_impressions_id_seq'::regclass);
+
+
+--
+-- Name: isbf_report_abuse_states id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_report_abuse_states ALTER COLUMN id SET DEFAULT nextval('public.isbf_report_abuse_states_id_seq'::regclass);
 
 
 --
@@ -17128,6 +17407,22 @@ ALTER TABLE ONLY public.web_hook_events_daily_aggregates ALTER COLUMN id SET DEF
 --
 
 ALTER TABLE ONLY public.web_hooks ALTER COLUMN id SET DEFAULT nextval('public.web_hooks_id_seq'::regclass);
+
+
+--
+-- Name: academy_student_group_batch_items academy_student_group_batch_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.academy_student_group_batch_items
+    ADD CONSTRAINT academy_student_group_batch_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: academy_student_group_batches academy_student_group_batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.academy_student_group_batches
+    ADD CONSTRAINT academy_student_group_batches_pkey PRIMARY KEY (id);
 
 
 --
@@ -18723,6 +19018,30 @@ ALTER TABLE ONLY public.isbf_calendar_official_items
 
 
 --
+-- Name: isbf_guides_guides isbf_guides_guides_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_guides_guides
+    ADD CONSTRAINT isbf_guides_guides_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: isbf_guides_images isbf_guides_images_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_guides_images
+    ADD CONSTRAINT isbf_guides_images_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: isbf_guides_revisions isbf_guides_revisions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_guides_revisions
+    ADD CONSTRAINT isbf_guides_revisions_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: isbf_join_applications isbf_join_applications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18744,6 +19063,14 @@ ALTER TABLE ONLY public.isbf_mbti_results
 
 ALTER TABLE ONLY public.isbf_post_view_impressions
     ADD CONSTRAINT isbf_post_view_impressions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: isbf_report_abuse_states isbf_report_abuse_states_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_report_abuse_states
+    ADD CONSTRAINT isbf_report_abuse_states_pkey PRIMARY KEY (id);
 
 
 --
@@ -20281,6 +20608,27 @@ CREATE UNIQUE INDEX discourse_post_event_invitees_post_id_user_id_idx ON public.
 
 
 --
+-- Name: idx_academy_group_batches_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_academy_group_batches_pending ON public.academy_student_group_batches USING btree (state, updated_at);
+
+
+--
+-- Name: idx_academy_group_items_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_academy_group_items_pending ON public.academy_student_group_batch_items USING btree (batch_id, selected, status);
+
+
+--
+-- Name: idx_academy_group_items_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_academy_group_items_position ON public.academy_student_group_batch_items USING btree (batch_id, "position");
+
+
+--
 -- Name: idx_access_control_lists_allowed_group_ids; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -21408,6 +21756,34 @@ CREATE INDEX idxtopicslug ON public.topics USING btree (slug) WHERE ((deleted_at
 
 
 --
+-- Name: index_academy_student_group_batch_items_on_source_item_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_academy_student_group_batch_items_on_source_item_id ON public.academy_student_group_batch_items USING btree (source_item_id);
+
+
+--
+-- Name: index_academy_student_group_batch_items_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_academy_student_group_batch_items_on_user_id ON public.academy_student_group_batch_items USING btree (user_id);
+
+
+--
+-- Name: index_academy_student_group_batches_on_actor_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_academy_student_group_batches_on_actor_id ON public.academy_student_group_batches USING btree (actor_id);
+
+
+--
+-- Name: index_academy_student_group_batches_on_source_batch_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_academy_student_group_batches_on_source_batch_id ON public.academy_student_group_batches USING btree (source_batch_id);
+
+
+--
 -- Name: index_academy_student_registrations_on_invite_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -21660,13 +22036,6 @@ CREATE UNIQUE INDEX index_ai_artifact_versions_on_ai_artifact_id_and_version_num
 
 
 --
--- Name: index_ai_fragments_embeddings_on_model_strategy_fragment; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_ai_fragments_embeddings_on_model_strategy_fragment ON public.ai_document_fragments_embeddings USING btree (model_id, strategy_id, rag_document_fragment_id);
-
-
---
 -- Name: index_ai_forum_assistant_quotas_on_period_start_and_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -21699,6 +22068,13 @@ CREATE UNIQUE INDEX index_ai_forum_assistant_requests_on_request_uuid ON public.
 --
 
 CREATE INDEX index_ai_forum_assistant_requests_on_user_id_and_created_at ON public.ai_forum_assistant_requests USING btree (user_id, created_at);
+
+
+--
+-- Name: index_ai_fragments_embeddings_on_model_strategy_fragment; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_ai_fragments_embeddings_on_model_strategy_fragment ON public.ai_document_fragments_embeddings USING btree (model_id, strategy_id, rag_document_fragment_id);
 
 
 --
@@ -23550,6 +23926,27 @@ CREATE INDEX index_isbf_calendar_official_items_on_registration_deadline_id ON p
 
 
 --
+-- Name: index_isbf_guides_guides_on_slug; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_isbf_guides_guides_on_slug ON public.isbf_guides_guides USING btree (slug);
+
+
+--
+-- Name: index_isbf_guides_images_on_guide_id_and_filename; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_isbf_guides_images_on_guide_id_and_filename ON public.isbf_guides_images USING btree (guide_id, filename);
+
+
+--
+-- Name: index_isbf_guides_revisions_on_guide_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_isbf_guides_revisions_on_guide_id ON public.isbf_guides_revisions USING btree (guide_id);
+
+
+--
 -- Name: index_isbf_join_applications_on_created_at_and_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -23589,6 +23986,13 @@ CREATE UNIQUE INDEX index_isbf_post_view_impressions_on_post_id_and_user_id ON p
 --
 
 CREATE INDEX index_isbf_post_view_impressions_on_user_id ON public.isbf_post_view_impressions USING btree (user_id);
+
+
+--
+-- Name: index_isbf_report_abuse_states_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_isbf_report_abuse_states_on_user_id ON public.isbf_report_abuse_states USING btree (user_id);
 
 
 --
@@ -24646,6 +25050,13 @@ CREATE INDEX index_reviewable_notes_on_reviewable_id_and_created_at ON public.re
 --
 
 CREATE INDEX index_reviewable_notes_on_user_id ON public.reviewable_notes USING btree (user_id);
+
+
+--
+-- Name: index_reviewable_scores_for_isbf_report_abuse; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_reviewable_scores_for_isbf_report_abuse ON public.reviewable_scores USING btree (reviewed_at, user_id) WHERE ((status = 2) AND (reviewed_by_id > 0));
 
 
 --
@@ -26776,6 +27187,14 @@ ALTER TABLE ONLY public.optimized_videos
 
 
 --
+-- Name: isbf_report_abuse_states fk_rails_8b2e2af557; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.isbf_report_abuse_states
+    ADD CONSTRAINT fk_rails_8b2e2af557 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: user_security_keys fk_rails_90999b0454; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -26942,8 +27361,14 @@ ALTER TABLE ONLY public.ad_plugin_house_ads_groups
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261201140723'),
+('20261201140621'),
 ('20261117052611'),
+('20261108071604'),
+('20261104152632'),
+('20261104043140'),
 ('20261029003825'),
+('20261027115421'),
 ('20261018210240'),
 ('20261014151020'),
 ('20261014104229'),
