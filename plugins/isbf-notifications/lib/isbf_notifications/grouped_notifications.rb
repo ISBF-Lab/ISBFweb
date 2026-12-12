@@ -5,6 +5,8 @@ module IsbfNotifications
     MENTION_TYPES = %i[mentioned group_mentioned replied reaction].freeze
     GROUP_SQL =
       "CASE WHEN notifications.topic_id IS NULL THEN 'notification-' || notifications.id::text ELSE 'topic-' || notifications.topic_id::text END"
+    REFILL_BATCH_SIZE = 50
+    GroupRow = Data.define(:group_key, :latest_at, :latest_id, :ids)
     ACTOR_KEYS = %i[
       username
       display_username
@@ -24,37 +26,13 @@ module IsbfNotifications
     end
 
     def groups(cursor: nil, limit: 20)
-      selection =
-        scope.select(
-          "#{GROUP_SQL} AS group_key, MAX(notifications.created_at) AS latest_at, MAX(notifications.id) AS latest_id",
-        ).group(GROUP_SQL)
-      if cursor.present?
-        boundary = decode_cursor(cursor, "groups")
-        selection =
-          selection.having(
-            "MAX(notifications.created_at) < ? OR (MAX(notifications.created_at) = ? AND MAX(notifications.id) < ?)",
-            boundary.fetch("time"),
-            boundary.fetch("time"),
-            boundary.fetch("id"),
-          )
-      end
-      rows = selection.order(Arel.sql("latest_at DESC, latest_id DESC")).limit(limit + 1).to_a
+      @post_ids = {}
+      rows = group_page(cursor, limit)
       more = rows.length > limit
       rows = rows.first(limit)
-      topic_ids =
-        rows.filter_map do |row|
-          row.group_key.delete_prefix("topic-").to_i if row.group_key.start_with?("topic-")
-        end
-      standalone_ids =
-        rows.filter_map do |row|
-          if row.group_key.start_with?("notification-")
-            row.group_key.delete_prefix("notification-").to_i
-          end
-        end
       records =
         scope
-          .where(topic_id: topic_ids)
-          .or(scope.where(id: standalone_ids))
+          .where(id: rows.flat_map(&:ids))
           .includes(:topic)
           .order(created_at: :desc, id: :desc)
           .to_a
@@ -129,12 +107,18 @@ module IsbfNotifications
     end
 
     def details(topic_id:, action:, cursor: nil, limit: 20)
-      records =
-        scope.where(topic_id: topic_id).includes(:topic).order(created_at: :desc, id: :desc).to_a
-      records.select! { |notification| action_name(notification) == action }
-      raise Discourse::NotFound if records.empty?
       purpose = "details-#{topic_id}-#{action}"
       offset = cursor.present? ? decode_cursor(cursor, purpose).fetch("offset") : 0
+      @post_ids = {}
+      if @guardian.can_see_topic_ids(topic_ids: [topic_id]).exclude?(topic_id)
+        raise Discourse::NotFound
+      end
+      records =
+        visible_records(
+          scope.where(topic_id: topic_id).includes(:topic).order(created_at: :desc, id: :desc),
+        )
+      records.select! { |notification| action_name(notification) == action }
+      raise Discourse::NotFound if records.empty?
       actor_rows = actors_for(records, action, offset: offset, limit: limit + 1)
       if actor_rows.present?
         more = actor_rows.length > limit
@@ -166,43 +150,96 @@ module IsbfNotifications
             notifications.where.not(
               notification_type: Notification.types[:granted_badge],
             ) unless SiteSetting.enable_badges
-          topic_ids = notifications.distinct.pluck(:topic_id).compact
-          visible_ids = @guardian.can_see_topic_ids(topic_ids: topic_ids)
-          notifications =
-            notifications.where(topic_id: nil).or(notifications.where(topic_id: visible_ids))
-          posts =
-            Post
-              .with_deleted
-              .where(
-                "EXISTS (SELECT 1 FROM notifications WHERE notifications.id IN (#{notifications.select(:id).to_sql}) AND notifications.topic_id = posts.topic_id AND notifications.post_number = posts.post_number)",
-              )
-              .select(
-                :id,
-                :topic_id,
-                :post_number,
-                :user_id,
-                :post_type,
-                :hidden,
-                :deleted_at,
-                :deleted_by_id,
-              )
-              .includes(topic: :category)
-              .to_a
-          @posts =
-            posts
-              .select { |post| @guardian.can_see_post?(post) }
-              .index_by { |post| [post.topic_id, post.post_number] }
-          ids =
-            notifications
-              .pluck(:id, :topic_id, :post_number)
-              .filter_map do |id, topic_id, post_number|
-                if topic_id.nil? || post_number.nil? || post_number <= 0 ||
-                     @posts.key?([topic_id, post_number])
-                  id
-                end
-              end
-          notifications.where(id: ids)
+          notifications
         end
+    end
+
+    def group_page(cursor, limit)
+      boundary = decode_cursor(cursor, "groups") if cursor.present?
+      candidates = scope
+      if boundary
+        before = [Time.iso8601(boundary.fetch("time")), boundary.fetch("id")]
+        candidates =
+          candidates.where("(notifications.created_at, notifications.id) < (?, ?)", *before)
+      end
+      ranked =
+        candidates
+          .select(
+            "MAX(notifications.topic_id) AS topic_id, MAX(notifications.created_at) AS latest_at, MAX(notifications.id) AS latest_id",
+          )
+          .group(GROUP_SQL)
+          .order(Arel.sql("latest_at DESC, latest_id DESC"))
+
+      page = []
+      window = ranked.limit(limit + 1)
+      loop do
+        batch = window.to_a
+        break if batch.empty?
+
+        # A hidden newest post can move its group behind the cursor. Check the
+        # entire candidate group, including earlier pages, before ranking it.
+        visible_groups(batch).each do |row|
+          next if before && ([row.latest_at, row.latest_id] <=> before) >= 0
+          page << row
+        end
+        page = page.sort_by { |row| [row.latest_at, row.latest_id] }.reverse.first(limit + 1)
+        break if batch.size < window.limit_value
+
+        # The unfiltered rank bounds every group still to be examined.
+        last = batch.last
+        upper_bound = [last.latest_at, last.latest_id]
+        if page.size > limit && ([page.last.latest_at, page.last.latest_id] <=> upper_bound) >= 0
+          break
+        end
+        window =
+          ranked.having(
+            "(MAX(notifications.created_at), MAX(notifications.id)) < (?, ?)",
+            *upper_bound,
+          ).limit(REFILL_BATCH_SIZE)
+      end
+      page
+    end
+
+    def visible_groups(batch)
+      topic_ids = batch.filter_map(&:topic_id)
+      standalone_ids = batch.filter_map { |row| row.latest_id unless row.topic_id }
+      visible_ids = @guardian.can_see_topic_ids(topic_ids:)
+      candidates = scope.where(topic_id: visible_ids).or(scope.where(id: standalone_ids))
+      records = visible_records(candidates.select(:id, :topic_id, :post_number, :created_at))
+      records
+        .group_by do |record|
+          record.topic_id ? "topic-#{record.topic_id}" : "notification-#{record.id}"
+        end
+        .map do |key, items|
+          ids = items.map(&:id)
+          GroupRow.new(key, items.map(&:created_at).max, ids.max, ids)
+        end
+    end
+
+    def visible_records(relation)
+      references = relation.reselect(:topic_id, :post_number).reorder(nil).except(:includes)
+      posts =
+        Post
+          .with_deleted
+          .where("(posts.topic_id, posts.post_number) IN (#{references.to_sql})")
+          .select(
+            :id,
+            :topic_id,
+            :post_number,
+            :user_id,
+            :post_type,
+            :hidden,
+            :deleted_at,
+            :deleted_by_id,
+          )
+          .preload(topic: %i[category shared_draft])
+      posts.each do |post|
+        @post_ids[[post.topic_id, post.post_number]] = post.id if @guardian.can_see_post?(post)
+      end
+      relation.select do |notice|
+        notice.topic_id.nil? || notice.post_number.to_i <= 0 ||
+          @post_ids.key?([notice.topic_id, notice.post_number])
+      end
     end
 
     def action_name(notification)
@@ -229,12 +266,12 @@ module IsbfNotifications
           .select { |notification| notification.topic_id && action_name(notification) == action }
           .group_by { |notification| [notification.topic_id, notification.post_number] }
           .filter_map do |key, items|
-            post = @posts[key]
-            next unless post
+            post_id = @post_ids[key]
+            next unless post_id
             latest = items.first
             {
-              post_id: post.id,
-              topic_id: post.topic_id,
+              post_id:,
+              topic_id: latest.topic_id,
               notification_id: latest.id,
               cutoff: latest.created_at.iso8601(6),
             }

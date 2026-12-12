@@ -224,6 +224,52 @@ RSpec.describe IsbfNotifications::GroupsController do
     expect(third["next_cursor"]).to be_nil
   end
 
+  it "refills pages after hidden candidates and ranks a topic by its newest visible notice" do
+    late = topic_post(user: actor)
+    hidden = Fabricate(:post, topic: late.topic, user: actor, hidden: true)
+    notice(:replied, post: late, at: 5.minutes.ago)
+    notice(:replied, post: hidden, at: 1.minute.ago)
+    first = topic_post(user: actor)
+    notice(:replied, post: first, at: 2.minutes.ago)
+    notice(:replied, post: first, at: 6.minutes.ago)
+    standalone = notice(:custom, at: 3.minutes.ago)
+    3.times do
+      inaccessible = topic_post(user: actor)
+      inaccessible.update!(hidden: true)
+      notice(:replied, post: inaccessible)
+    end
+
+    pages = [groups(limit: 1)]
+    2.times { pages << groups(limit: 1, cursor: pages.last.fetch("next_cursor")) }
+    expect(pages.map { |page| page.fetch("groups").sole.fetch("key") }).to eq(
+      ["topic-#{first.topic_id}", "notification-#{standalone.id}", "topic-#{late.topic_id}"],
+    )
+    expect(pages.last.dig("groups", 0, "actions", 0, "count")).to eq(1)
+    expect(pages.last["next_cursor"]).to be_nil
+  end
+
+  it "loads only the current candidate posts and limits details to the selected topic" do
+    posts = Array.new(6) { topic_post(user: actor) }
+    posts.each { |post| notice(:replied, post:) }
+    loaded = 0
+    count_posts = ->(*args) do
+      payload = args.last
+      loaded += payload[:record_count] if payload[:class_name] == "Post"
+    end
+
+    service = IsbfNotifications::GroupedNotifications.new(recipient, recipient.guardian)
+    ActiveSupport::Notifications.subscribed(count_posts, "instantiation.active_record") do
+      page = service.groups(limit: 2)
+      expect(page[:groups].map { |group| group.dig(:topic, :id) }).to eq(
+        posts.last(2).reverse.map(&:topic_id),
+      )
+      expect(loaded).to eq(3)
+      loaded = 0
+      service.details(topic_id: posts.first.topic_id, action: "replied")
+      expect(loaded).to eq(1)
+    end
+  end
+
   it "does not reveal private topics or deleted and whisper posts to a regular recipient" do
     private_post = topic_post(user: actor)
     private_category = Fabricate(:private_category, group: Fabricate(:group))

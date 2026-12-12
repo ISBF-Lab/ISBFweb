@@ -86,7 +86,7 @@ after_initialize do
     end
 
     def can_see_topic?(topic, hide_deleted = true)
-      return false if IsbfLearning.resource_library_for_topic(topic) && !user
+      return false if !user && IsbfLearning.resource_library_for_topic(topic)
       super
     end
 

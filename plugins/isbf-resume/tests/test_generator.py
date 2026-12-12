@@ -322,6 +322,27 @@ class PreviewTests(unittest.TestCase):
             main()
         return json.loads(output.getvalue()), pdf_converter, preview_converter
 
+    def test_failed_cli_conversion_and_preview_leave_no_partial_outputs(self):
+        input_path = self.directory / "input.json"
+        input_path.write_text(json.dumps(minimal()), encoding="utf-8")
+        args = ["resume_generator.py", str(input_path), "--output-dir", str(self.directory), "--preview"]
+        self.write_pdf(2)
+
+        def convert(docx, _soffice):
+            pdf = docx.with_suffix(".pdf")
+            pdf.write_bytes(self.pdf.read_bytes())
+            if stage == "pdf":
+                raise RuntimeError(stage)
+            return pdf
+
+        for stage in ("pdf", "preview"):
+            with self.subTest(stage=stage), patch("sys.argv", args), patch(
+                "resume_generator.convert_pdf", side_effect=convert
+            ), patch("resume_generator.render_preview", side_effect=RuntimeError("preview")):
+                with self.assertRaisesRegex(RuntimeError, stage):
+                    main()
+                self.assertEqual(set(self.directory.iterdir()), {input_path, self.pdf})
+
     def test_default_cli_does_not_add_preview_or_call_renderer(self):
         output, pdf_converter, preview_converter = self.run_cli([])
         self.assertEqual(set(output), {"docx", "pdf", "pages"})

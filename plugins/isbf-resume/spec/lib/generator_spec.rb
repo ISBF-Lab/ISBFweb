@@ -15,14 +15,11 @@ RSpec.describe IsbfResume::Generator do
       let(:resume) do
         super().merge(
           "projects" => [
-            {
-              "name" => "A & B <项目>",
-              "details" => "第一行保留用户原文 & 50%\n第二行含中英文 GitHub"
-            }
+            { "name" => "A & B <项目>", "details" => "第一行保留用户原文 & 50%\n第二行含中英文 GitHub" },
           ],
           "summary" => {
-            "text" => "用户自述：不是系统生成的评价。"
-          }
+            "text" => "用户自述：不是系统生成的评价。",
+          },
         )
       end
 
@@ -32,20 +29,14 @@ RSpec.describe IsbfResume::Generator do
         expect(export).to be_available
         expect(details["pdf_pages"]).to eq(export.pages)
         expect(details["previews"].length).to eq(export.pages)
-        expect(details["previews"].map { |page| page["format"] }).to all(
-          eq("PNG")
-        )
-        expect(details["previews"].map { |page| page["signature"] }).to all(
-          eq("89504e470d0a1a0a")
-        )
-        expect(details["previews"].map { |page| page["nonblank"] }).to all(
-          eq(true)
-        )
+        expect(details["previews"].map { |page| page["format"] }).to all(eq("PNG"))
+        expect(details["previews"].map { |page| page["signature"] }).to all(eq("89504e470d0a1a0a"))
+        expect(details["previews"].map { |page| page["nonblank"] }).to all(eq(true))
         expect(details["docx_text"]).to include(
           resume["projects"].first["name"],
           "第一行保留用户原文 & 50%",
           "第二行含中英文 GitHub",
-          resume["summary"]["text"]
+          resume["summary"]["text"],
         )
         expect(details["pdf_text"]).to include("A & B", "GitHub")
         expect(File.exist?(export.input_path)).to eq(false)
@@ -56,7 +47,7 @@ RSpec.describe IsbfResume::Generator do
         gray =
           IsbfResume::Export.create(
             owner_id: owner.id,
-            resume: resume.merge("template" => "blue-gray")
+            resume: resume.merge("template" => "blue-gray"),
           )
         described_class.call(gray)
         gold_details = resume_document_details(export)
@@ -74,11 +65,8 @@ RSpec.describe IsbfResume::Generator do
         super().merge(
           "language" => "en",
           "projects" => [
-            {
-              "name" => "Portfolio project",
-              "details" => "Original wording & 50%\n用户提供的原文"
-            }
-          ]
+            { "name" => "Portfolio project", "details" => "Original wording & 50%\n用户提供的原文" },
+          ],
         )
       end
 
@@ -94,12 +82,12 @@ RSpec.describe IsbfResume::Generator do
           "Portfolio project",
           "Original wording & 50%",
           "用户提供的原文",
-          resume["basic"]["name"]
+          resume["basic"]["name"],
         )
         expect(details["pdf_text"]).to include(
           "Personal information",
           "Projects and research",
-          "Original wording"
+          "Original wording",
         )
         expect(details["previews"].length).to eq(details["pdf_pages"])
         expect(File.exist?(export.input_path)).to eq(false)
@@ -108,13 +96,12 @@ RSpec.describe IsbfResume::Generator do
 
     context "when the resume spans multiple PDF pages" do
       let(:resume) do
-        details =
-          (1..60).map { |line| "用户填写第#{line}行：保留内容 & #{line}%" }.join("\n")
+        details = (1..60).map { |line| "用户填写第#{line}行：保留内容 & #{line}%" }.join("\n")
         super().merge(
           "projects" => [
             { "name" => "项目一", "details" => details },
-            { "name" => "项目二", "details" => details }
-          ]
+            { "name" => "项目二", "details" => details },
+          ],
         )
       end
 
@@ -126,15 +113,9 @@ RSpec.describe IsbfResume::Generator do
         expected_files = (1..export.pages).map { |page| "preview-#{page}.png" }
         expect(export.preview_files).to eq(expected_files)
         expect(details["png_names"]).to eq(expected_files.sort)
-        expect(details["previews"].map { |page| page["filename"] }).to eq(
-          expected_files
-        )
-        expect(details["previews"].map { |page| page["nonblank"] }).to all(
-          eq(true)
-        )
-        expect(details["previews"].map { |page| page["signature"] }).to all(
-          eq("89504e470d0a1a0a")
-        )
+        expect(details["previews"].map { |page| page["filename"] }).to eq(expected_files)
+        expect(details["previews"].map { |page| page["nonblank"] }).to all(eq(true))
+        expect(details["previews"].map { |page| page["signature"] }).to all(eq("89504e470d0a1a0a"))
         expect(File.exist?(export.input_path)).to eq(false)
       end
     end
@@ -143,9 +124,7 @@ RSpec.describe IsbfResume::Generator do
       let(:resume) { super().merge("patents" => [{ "name" => "未支持的专利原文" }]) }
 
       it "rejects rather than discarding the content" do
-        expect { generate }.to raise_error(
-          described_class::InvalidResume
-        ) do |error|
+        expect { generate }.to raise_error(described_class::InvalidResume) do |error|
           expect(error.field_errors.keys).to contain_exactly("document")
         end
         expect(File.exist?(export.input_path)).to eq(false)
@@ -154,14 +133,10 @@ RSpec.describe IsbfResume::Generator do
     end
 
     context "when a nested field is unknown" do
-      let(:resume) do
-        super().deep_merge("basic" => { "unexpected" => "必须被拒绝的原文" })
-      end
+      let(:resume) { super().deep_merge("basic" => { "unexpected" => "必须被拒绝的原文" }) }
 
       it "returns the field path without publishing a partial export" do
-        expect { generate }.to raise_error(
-          described_class::InvalidResume
-        ) do |error|
+        expect { generate }.to raise_error(described_class::InvalidResume) do |error|
           expect(error.field_errors.keys).to include("basic")
         end
         expect(IsbfResume::Export.find(export.id)).to eq(nil)
@@ -173,19 +148,14 @@ RSpec.describe IsbfResume::Generator do
         super().deep_merge(
           "basic" => {
             "photo" => "data:image/svg+xml;base64,PHN2Zz4=",
-            "linkedin" => "javascript:alert(1)"
-          }
+            "linkedin" => "javascript:alert(1)",
+          },
         )
       end
 
       it "reports both validation errors and removes the private input" do
-        expect { generate }.to raise_error(
-          described_class::InvalidResume
-        ) do |error|
-          expect(error.field_errors.keys).to contain_exactly(
-            "basic.photo",
-            "basic.linkedin"
-          )
+        expect { generate }.to raise_error(described_class::InvalidResume) do |error|
+          expect(error.field_errors.keys).to contain_exactly("basic.photo", "basic.linkedin")
         end
         expect(File.exist?(export.input_path)).to eq(false)
       end
@@ -194,8 +164,7 @@ RSpec.describe IsbfResume::Generator do
     context "when the executable is missing" do
       around do |example|
         with_resume_environment(
-          "ISBF_RESUME_PYTHON" =>
-            File.join(IsbfResume::Export.storage_path, "missing-python")
+          "ISBF_RESUME_PYTHON" => File.join(IsbfResume::Export.storage_path, "missing-python"),
         ) { example.run }
       end
 
@@ -211,62 +180,53 @@ RSpec.describe IsbfResume::Generator do
         executable =
           write_resume_executable(
             name: "invalid-output",
-            body:
-              "#!/bin/sh\nprintf '%s' started > \"$0.started\"\nprintf '%s' 'invalid-json'\n"
+            body: "#!/bin/sh\nprintf '%s' started > \"$0.started\"\nprintf '%s' 'invalid-json'\n",
           )
-        with_resume_environment("ISBF_RESUME_PYTHON" => executable) do
-          example.run
-        end
+        with_resume_environment("ISBF_RESUME_PYTHON" => executable) { example.run }
       end
 
       it "rejects the output without publishing a download" do
         expect { generate }.to raise_error(described_class::GenerationError)
         expect(
-          File.exist?(
-            File.join(IsbfResume::Export.storage_path, "invalid-output.started")
-          )
+          File.exist?(File.join(IsbfResume::Export.storage_path, "invalid-output.started")),
         ).to eq(true)
         expect(File.exist?(export.input_path)).to eq(false)
         expect(IsbfResume::Export.find(export.id)).to eq(nil)
       end
     end
 
-    context "when the executable exits unsuccessfully" do
-      around do |example|
-        executable =
-          write_resume_executable(
-            name: "failed-conversion",
-            body:
-              "#!/bin/sh\nprintf '%s' started > \"$0.started\"\nprintf '%s' '{}'\nexit 1\n"
-          )
-        with_resume_environment("ISBF_RESUME_PYTHON" => executable) do
-          example.run
+    %w[pdf preview].each do |stage|
+      context "when #{stage} generation fails after writing partial files" do
+        around do |example|
+          executable = write_resume_executable(name: "failed-#{stage}", body: <<~SHELL)
+            #!/bin/sh
+            echo docx > "$4/resume-blue-gold.docx"
+            if [ "#{stage}" = preview ]; then
+              echo pdf > "$4/resume-blue-gold.pdf"
+              echo png > "$4/preview-1.png"
+            fi
+            printf '%s' '{}'
+            exit 1
+          SHELL
+          with_resume_environment("ISBF_RESUME_PYTHON" => executable) { example.run }
         end
-      end
 
-      it "rejects the failed conversion and clears its input" do
-        expect { generate }.to raise_error(described_class::GenerationError)
-        expect(
-          File.exist?(
-            File.join(
-              IsbfResume::Export.storage_path,
-              "failed-conversion.started"
-            )
-          )
-        ).to eq(true)
-        expect(File.exist?(export.input_path)).to eq(false)
-        expect(IsbfResume::Export.find(export.id)).to eq(nil)
+        it "removes the entire failed export and preserves other downloads" do
+          other = create_downloadable_resume(owner:)
+          expect { generate }.to raise_error(described_class::GenerationError)
+          expect(File.exist?(export.directory)).to eq(false)
+          expect(IsbfResume::Export.find(other.id)).to be_available
+        end
       end
     end
 
     context "when the process exceeds its time limit" do
       around do |example|
-        executable =
-          write_resume_executable(name: "slow-conversion", body: <<~SHELL)
+        executable = write_resume_executable(name: "slow-conversion", body: <<~SHELL)
             #!/bin/sh
             /bin/sleep 30 &
             child=$!
-            printf '{"parent":%s,"child":%s}' "$$" "$child" > "$4/processes.json"
+            printf '{"parent":%s,"child":%s}' "$$" "$child" > "$0.processes.json"
             wait "$child"
           SHELL
         with_resume_environment("ISBF_RESUME_PYTHON" => executable) do
@@ -277,7 +237,9 @@ RSpec.describe IsbfResume::Generator do
       it "terminates the process group and removes the input" do
         expect { generate }.to raise_error(described_class::GenerationError)
         processes =
-          JSON.parse(File.read(File.join(export.directory, "processes.json")))
+          JSON.parse(
+            File.read(File.join(IsbfResume::Export.storage_path, "slow-conversion.processes.json")),
+          )
         deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
         active_pids = []
         loop do
@@ -290,13 +252,11 @@ RSpec.describe IsbfResume::Generator do
                 false
               end
             end
-          if active_pids.empty? ||
-               Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
-            break
-          end
+          break if active_pids.empty? || Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
           sleep 0.01
         end
         expect(active_pids).to be_empty
+        expect(File.exist?(export.directory)).to eq(false)
         expect(File.exist?(export.input_path)).to eq(false)
         expect(IsbfResume::Export.find(export.id)).to eq(nil)
       end

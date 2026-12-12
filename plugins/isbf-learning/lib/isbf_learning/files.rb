@@ -44,9 +44,15 @@ module IsbfLearning
         destination
       end
 
-      def metadata(id)
+      def metadata_by_id(ids)
+        return {} if ids.empty?
+        rows = PluginStore.get_all(IsbfLearning::STORE, ids.map { |id| "file:#{id}" })
+        ids.index_with { |id| metadata(id, rows:) }
+      end
+
+      def metadata(id, rows: nil)
         path(id)
-        row = PluginStore.get(IsbfLearning::STORE, "file:#{id}")
+        row = rows ? rows["file:#{id}"] : PluginStore.get(IsbfLearning::STORE, "file:#{id}")
         return nil unless row
 
         {
