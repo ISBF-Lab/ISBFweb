@@ -84,3 +84,29 @@ module IsbfMbti
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: isbf_mbti_results
+#
+#  id                :bigint           not null, primary key
+#  personality_type  :string(4)        not null
+#  scores            :jsonb            not null
+#  scoring_version   :string           not null
+#  source_commit     :string(40)       not null
+#  submission_digest :string(64)       not null
+#  variant           :string           not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  attempt_id        :uuid             not null
+#  user_id           :bigint           not null
+#
+# Indexes
+#
+#  index_isbf_mbti_results_on_user_id_and_attempt_id         (user_id,attempt_id) UNIQUE
+#  index_isbf_mbti_results_on_user_id_and_created_at_and_id  (user_id,created_at,id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id) ON DELETE => cascade
+#

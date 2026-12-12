@@ -55,3 +55,22 @@ module DiscourseAvatarFrames
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: discourse_avatar_frames_grants
+#
+#  id              :bigint           not null, primary key
+#  granted_at      :datetime         not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  frame_id        :bigint           not null
+#  granted_by_id   :bigint           not null
+#  notification_id :bigint
+#  user_id         :bigint           not null
+#
+# Indexes
+#
+#  index_avatar_frame_grants_on_frame_and_user      (frame_id,user_id) UNIQUE
+#  index_discourse_avatar_frames_grants_on_user_id  (user_id)
+#

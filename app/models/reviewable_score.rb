@@ -136,6 +136,7 @@ end
 #
 # Indexes
 #
+#  index_reviewable_scores_for_isbf_report_abuse     (reviewed_at,user_id) WHERE ((status = 2) AND (reviewed_by_id > 0))
 #  index_reviewable_scores_on_reviewable_id          (reviewable_id)
 #  index_reviewable_scores_on_reviewable_score_type  (reviewable_score_type)
 #  index_reviewable_scores_on_user_id                (user_id)

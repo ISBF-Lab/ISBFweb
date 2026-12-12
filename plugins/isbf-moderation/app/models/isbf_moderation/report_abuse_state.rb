@@ -24,3 +24,26 @@ module IsbfModeration
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: isbf_report_abuse_states
+#
+#  id                         :bigint           not null, primary key
+#  burst_restricted_until     :datetime
+#  enabled_at                 :datetime         not null
+#  recent_reports             :jsonb            not null
+#  rejection_restricted_until :datetime
+#  rejections_counted_through :datetime
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  user_id                    :integer          not null
+#
+# Indexes
+#
+#  index_isbf_report_abuse_states_on_user_id  (user_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id) ON DELETE => cascade
+#

@@ -33,3 +33,33 @@ class DiscourseAcademyRoles::StudentGroupBatchItem < ActiveRecord::Base
     after_snapshot.presence || before_snapshot
   end
 end
+
+# == Schema Information
+#
+# Table name: academy_student_group_batch_items
+#
+#  id               :bigint           not null, primary key
+#  after_snapshot   :jsonb            not null
+#  before_snapshot  :jsonb            not null
+#  display_restored :boolean          default(FALSE), not null
+#  position         :integer          not null
+#  reason_code      :string           default(""), not null
+#  selected         :boolean          default(FALSE), not null
+#  status           :string           default("ready"), not null
+#  steps            :jsonb            not null
+#  student_number   :string(64)       not null
+#  username         :string           default(""), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  batch_id         :bigint           not null
+#  registration_id  :bigint
+#  source_item_id   :bigint
+#  user_id          :bigint
+#
+# Indexes
+#
+#  idx_academy_group_items_pending                            (batch_id,selected,status)
+#  idx_academy_group_items_position                           (batch_id,position) UNIQUE
+#  index_academy_student_group_batch_items_on_source_item_id  (source_item_id)
+#  index_academy_student_group_batch_items_on_user_id         (user_id)
+#
