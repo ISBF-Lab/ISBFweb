@@ -30,18 +30,25 @@ module IsbfLearning
       def path(id)
         raise Discourse::InvalidParameters.new(:id) unless id.is_a?(String) && UUID.match?(id)
 
+        destination = File.join(directory, id)
+        if File.symlink?(destination)
+          raise IsbfLearning::StorageError, "Invalid private storage path"
+        end
+        destination
+      end
+
+      def directory
         base = File.expand_path(root)
+        if base == "/" || File.symlink?(base)
+          raise IsbfLearning::StorageError, "Invalid private storage path"
+        end
         [Rails.public_path.to_s, "/shared/uploads"].each do |public_root|
           public_root = File.expand_path(public_root)
           if base == public_root || base.start_with?(public_root + File::SEPARATOR)
             raise IsbfLearning::StorageError, "Private storage must be outside public uploads"
           end
         end
-        destination = File.join(base, id)
-        if File.symlink?(base) || File.symlink?(destination)
-          raise IsbfLearning::StorageError, "Invalid private storage path"
-        end
-        destination
+        base
       end
 
       def metadata_by_id(ids)
@@ -53,7 +60,7 @@ module IsbfLearning
       def metadata(id, rows: nil)
         path(id)
         row = rows ? rows["file:#{id}"] : PluginStore.get(IsbfLearning::STORE, "file:#{id}")
-        return nil unless row
+        return nil if !row || row["cleanup_pending"]
 
         {
           id: id,
@@ -67,11 +74,14 @@ module IsbfLearning
 
       def mark_bound!(id)
         path(id)
-        row = PluginStoreRow.lock.find_by!(plugin_name: IsbfLearning::STORE, key: "file:#{id}")
-        metadata = PluginStore.cast_value(row.type_name, row.value)
-        metadata["bound"] = true
-        unless PluginStore.set(IsbfLearning::STORE, "file:#{id}", metadata)
-          raise IsbfLearning::StorageError, "Could not bind private file"
+        PluginStoreRow.transaction do
+          row = PluginStoreRow.lock.find_by!(plugin_name: IsbfLearning::STORE, key: "file:#{id}")
+          metadata = PluginStore.cast_value(row.type_name, row.value)
+          raise Discourse::InvalidAccess if metadata["cleanup_pending"]
+          metadata["bound"] = true
+          unless PluginStore.set(IsbfLearning::STORE, "file:#{id}", metadata)
+            raise IsbfLearning::StorageError, "Could not bind private file"
+          end
         end
       end
 
@@ -147,7 +157,12 @@ module IsbfLearning
               unless PluginStore.set(
                        IsbfLearning::STORE,
                        "file:#{id}",
-                       { name: name, size: size, owner_id: user.id },
+                       {
+                         name: name,
+                         size: size,
+                         owner_id: user.id,
+                         uploaded_at: Time.now.utc.iso8601(6),
+                       },
                      )
                 raise IsbfLearning::StorageError, "Could not save private file metadata"
               end
