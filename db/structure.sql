@@ -8192,6 +8192,16 @@ ALTER SEQUENCE public.isbf_view_impressions_id_seq OWNED BY public.isbf_view_imp
 
 
 --
+-- Name: isbf_wrapped_deliveries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.isbf_wrapped_deliveries (
+    user_id integer NOT NULL,
+    year integer NOT NULL
+);
+
+
+--
 -- Name: javascript_caches; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -24045,6 +24055,13 @@ CREATE INDEX index_isbf_view_impressions_on_user_id ON public.isbf_view_impressi
 
 
 --
+-- Name: index_isbf_wrapped_deliveries_on_user_id_and_year; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_isbf_wrapped_deliveries_on_user_id_and_year ON public.isbf_wrapped_deliveries USING btree (user_id, year);
+
+
+--
 -- Name: index_javascript_caches_on_digest; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -27361,6 +27378,7 @@ ALTER TABLE ONLY public.ad_plugin_house_ads_groups
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261212103808'),
 ('20261201140723'),
 ('20261201140621'),
 ('20261117052611'),

@@ -324,3 +324,4 @@ end
 
 require_relative "isbf_learning/courses"
 require_relative "isbf_learning/files"
+require_relative "isbf_learning/file_maintenance"

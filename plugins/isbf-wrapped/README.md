@@ -35,9 +35,14 @@ or unknown years stay plain links. Posts cooked before the plugin was installed 
 
 Adding a year to `isbf_wrapped_notify_years` enqueues `Jobs::IsbfWrappedNotify`; the hourly
 `Jobs::IsbfWrappedNotifySweep` reaches members who join later. Each member receives one
-`custom` notification per year (`data.message` is `isbf_wrapped.ready`), deduplicated on the
-year stored in the notification, so reruns are safe. Pool accounts and suspended users are
-skipped. Custom notifications are neither emailed nor pushed.
+`custom` notification per year (`data.message` is `isbf_wrapped.ready`). Pool accounts and
+suspended users are skipped. Custom notifications are neither emailed nor pushed.
+
+`isbf_wrapped_deliveries` stores only the member ID and year. The unique pair and
+the notification commit together. A failed insert can be retried and pruning old
+notifications no longer makes members eligible again. The upgrade backfills pairs
+from surviving announcements. A member whose only evidence was purged before the
+upgrade may receive one more announcement if that year remains enabled for delivery.
 
 Custom notifications share one renderer in the forum, so
 `initializers/isbf-wrapped-notifications.js` extends the class already registered (for
